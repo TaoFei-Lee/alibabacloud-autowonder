@@ -62,6 +62,18 @@ Alibaba Cloud, then report the access URL and verification results.
 
 For more deployment details, see the [community runtime guide](docs/community/README.md).
 
+### Alibaba Cloud observability
+
+Use the [observability skill](skills/integrating-autowonder-with-alibaba-cloud-observability/SKILL.md)
+to connect the AutoWonder control plane or Qoder CLI to CloudMonitor 2.0
+independently, or send traces from both to the same workspace.
+
+```text
+Use skills/integrating-autowonder-with-alibaba-cloud-observability/SKILL.md
+to install the probes and configure CloudMonitor 2.0 reporting endpoints
+for the AutoWonder control plane and Qoder CLI.
+```
+
 ## Collaboration Model
 
 Users can collaborate through the native work item platform, supported IM
