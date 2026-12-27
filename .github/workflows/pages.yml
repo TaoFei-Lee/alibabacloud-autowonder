@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - VERSION
+      - CHANGELOG.md
       - website/**
       - frontend/public/help/**
       - frontend/src/shared/i18n/locales/*/help.json

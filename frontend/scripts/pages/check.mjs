@@ -69,7 +69,7 @@ function checkHome(page, docs, otherHome) {
   return { sections, videos, commands, docsLinks: links.length, stars: [star.dataset.starUpdated, star.textContent] };
 }
 
-export function checkPages(siteDir, aliases) {
+export function checkPages(siteDir, aliases, release) {
   const files = readdirSync(join(siteDir, 'docs'), { recursive: true })
     .filter(name => name.endsWith('.html')).map(name => 'docs/' + name.replaceAll(sep, '/')).sort();
   const pages = new Map(['index.html', 'en/index.html', ...files].map(file => {
@@ -121,6 +121,12 @@ export function checkPages(siteDir, aliases) {
 
   const zh = pages.get('index.html');
   const en = pages.get('en/index.html');
+  for (const page of [zh, en]) {
+    const version = page.querySelector('#community .version-snapshot');
+    assert.equal(version?.querySelector('.chip')?.textContent, 'Community ' + release.version, page.URL);
+    assert.equal(version.querySelector('time')?.dateTime, release.date, page.URL);
+    assert.equal(version.querySelector('time')?.textContent, release.displayDate, page.URL);
+  }
   assert.deepEqual(checkHome(zh, 'docs/', en), checkHome(en, 'docs/en/', zh), 'Home pages must match');
 
   function chapters(prefix) {

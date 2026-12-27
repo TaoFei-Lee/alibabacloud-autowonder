@@ -48,6 +48,12 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory target/pages-site
 
 `build:pages` 会重新生成并自动检查 `target/pages-site/`，请勿手动修改或提交这个目录。修改源文件后，保持预览服务运行，在另一个终端的仓库根目录执行 `npm --prefix frontend run build:pages` 并刷新浏览器。依赖发生变化时，先在 `frontend/` 目录重新执行上面的 `npm ci` 命令。
 
+## 版本迭代
+
+中英文首页在构建时读取仓库根目录的 [VERSION](../VERSION)，再从 [CHANGELOG.md](../CHANGELOG.md) 中找到版本号完全匹配的条目，使用标题中记录的发布日期。版本号或日期有更新时，将这两个文件中的任一变更合入 `main` 即可触发 Pages 自动发布。首页只展示版本号和日期，具体改动可通过卡片下方的链接查看。
+
+如果版本号格式有误、找不到唯一对应条目或日期无效，构建会报错，已发布的页面保持不变。请按[社区发布规范](community/upstream-sync-guide.md#required-changelog)核对源文件。
+
 ## GitHub Stars
 
 发布时，工作流将 AutoWonder 官方仓库的 Stars 数量和获取时间写入首页。有人给官方仓库加 Star 时，GitHub Actions 通过 `watch: started` 触发查询并重新发布门户。

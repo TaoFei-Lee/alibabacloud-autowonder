@@ -52,13 +52,30 @@ function load(locale) {
   return { locale, help, chapters, prefix: en ? '../' : '', dir: en ? 'en' : '', home: en ? '../../en/' : '../' }
 }
 
+function loadRelease() {
+  const version = readFileSync(join(root, 'VERSION'), 'utf8').trim()
+  assert.match(version, /^\d+\.\d+\.\d+$/, 'Expected a Community version X.Y.Z in VERSION')
+  // A release note's filename can predate publication. Use the matching changelog heading.
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8')
+  const headings = changelog.matchAll(/^## \[([\d.]+)\]\(\S+\) \(([^)\r\n]+)\)[ \t]*$/gm)
+  const matches = [...headings].filter(([, number]) => number === version)
+  assert.equal(matches.length, 1, 'Expected exactly one CHANGELOG.md entry for ' + version)
+  const recorded = matches[0][2]
+  const published = new Date(recorded + ' UTC')
+  assert.equal(published.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }), recorded,
+    'Invalid CHANGELOG.md date for ' + version)
+  const date = published.toISOString().slice(0, 10)
+  return { version, date, displayDate: date.replaceAll('-', '.') }
+}
+
+const release = loadRelease()
 const homeTemplate = readFileSync(join(website, 'index.html'), 'utf8')
 
 function renderHome({ locale, prefix, dir, other, help }) {
   const alternate = prefix + (other.dir ? other.dir + '/' : '')
   const copy = json(join(root, 'frontend/src/shared/i18n/locales', locale, 'portal.json'))
   const fields = {
-    ...copy, locale, alternate, otherLocale: other.locale, base: prefix || './',
+    ...copy, release, locale, alternate, otherLocale: other.locale, base: prefix || './',
     docs: dir ? '../docs/en/' : './docs/',
   }
   // Only the shared controls provide markup. Escape every localized value, including attributes.
@@ -108,5 +125,5 @@ for (const language of languages) {
   }
   writeFileSync(join(out, 'search.json'), JSON.stringify(articles.flatMap(a => a.search)))
 }
-checkPages(site, aliases)
+checkPages(site, aliases, release)
 console.log('Generated bilingual portal in target/pages-site with', languages[0].chapters.length, 'chapters and', assets.size, 'shared help assets.')

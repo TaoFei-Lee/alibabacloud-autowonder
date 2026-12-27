@@ -277,7 +277,19 @@
  <div class="container">
   <div class="section-head"><div><span class="section-label">{{community.eyebrow}}</span><h2 id="community-title">{{nav.community}}</h2><p>{{community.summary}}</p></div></div>
   <div class="continue-grid">
-   <article class="continue-card"><svg class="small-icon" aria-hidden="true"><use href="#i-release"/></svg><h3>{{community.releases}}</h3><p>{{community.releasesText}}</p><div class="version-snapshot"><span class="chip blue">Community 1.4.1</span><time datetime="2026-11-26">2026.11.26</time></div><p>{{community.releaseFix}}</p><div class="continue-links"><a href="https://github.com/aliyun/alibabacloud-autowonder/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><span>{{community.changelog}}</span><span aria-hidden="true">↗</span></a><a href="https://github.com/aliyun/alibabacloud-autowonder/releases" target="_blank" rel="noopener noreferrer"><span>{{community.allReleases}}</span><span aria-hidden="true">↗</span></a></div><div class="version-note" id="version-note">{{community.releaseNote}}</div></article>
+   <article class="continue-card">
+    <svg class="small-icon" aria-hidden="true"><use href="#i-release"/></svg>
+    <h3>{{community.releases}}</h3>
+    <p>{{community.releasesText}}</p>
+    <div class="version-snapshot">
+     <span class="chip blue">Community {{release.version}}</span>
+     <time datetime="{{release.date}}">{{release.displayDate}}</time>
+    </div>
+    <div class="continue-links">
+     <a href="https://github.com/aliyun/alibabacloud-autowonder/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><span>{{community.changelog}}</span><span aria-hidden="true">↗</span></a>
+     <a href="https://github.com/aliyun/alibabacloud-autowonder/releases" target="_blank" rel="noopener noreferrer"><span>{{community.allReleases}}</span><span aria-hidden="true">↗</span></a>
+    </div>
+   </article>
    <article class="continue-card"><svg class="small-icon" aria-hidden="true"><use href="#i-book"/></svg><h3>{{community.guides}}</h3><p>{{community.guidesText}}</p><div class="continue-links">
     <a href="{{docs}}"><span>{{nav.docs}}</span><span aria-hidden="true">→</span></a>
     <a href="https://github.com/aliyun/alibabacloud-autowonder/blob/main/local-deploy-quickstart.md" target="_blank" rel="noopener noreferrer" id="docs-link"><span>{{community.localDeploy}}</span><span aria-hidden="true">↗</span></a>

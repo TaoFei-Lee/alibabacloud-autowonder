@@ -262,7 +262,6 @@ body:has(dialog[open]) { overflow: hidden }
 .continue-grid { grid-template-columns: 1fr 1fr 1.2fr }
 .continue-card { padding: var(--space); display: flex; flex-direction: column }
 .continue-card .small-icon { margin-bottom: 16px }
-.version-note { display: none }
 .version-snapshot { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 13px }
 .chip { padding: 3px 9px; background: var(--blue-wash); border-radius: 6px }
 .continue-links { display: grid; margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px }
