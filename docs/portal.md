@@ -1,16 +1,37 @@
 # 门户网站维护
 
-门户源码是 `website/index.html`，图片放在 `website/assets/`。这是独立的静态 HTML 页面，无需安装依赖或构建 AutoWonder 应用。
+门户首页位于 `website/index.html`，首页图片放在 `website/assets/`。文档中心从 AutoWonder 帮助中心的内容生成静态页面，沿用门户自己的版式。生成和预览门户都无需构建或启动 AutoWonder 应用。
+
+## 更新文档中心
+
+站点的中文文档位于 `/docs/`，英文文档位于 `/docs/en/`。在 GitHub Pages 上，这两个路径都以 `/alibabacloud-autowonder/` 为站点根目录。读者可以用右上角的图标切换语言和深浅主题。
+
+两端共用以下内容，修改一次即可同步。
+
+| 要修改的内容 | 维护位置 |
+| --- | --- |
+| 章节标题、正文与小节目录 | `frontend/public/help/content.json`（中文）和 `content.en-US.json`（英文）。两种语言保持相同的章节和小节 ID，已有 ID 用于外部链接，请保留。 |
+| Runtime Hooks 章节、分组名称、导航短标题 | `frontend/src/shared/i18n/locales/{zh-CN,en-US}/help.json` 中的 `runtimeHooks`、`groups` 和 `chapterLabels`。门户独有的按钮、搜索提示等界面文案位于同一文件的 `portal` 中。 |
+| 章节编排、分组起点、目录锚点和图片主题切换规则 | `frontend/src/features/help/helpContent.ts`。 |
+| 截图、示意图和下载附件 | `frontend/public/help/assets/`。Markdown 中使用 `/help/assets/` 路径，发布时转换为站内相对路径。 |
+
+例如，中文正文引用 `/help/assets/16-zh-CN.png`，英文正文引用 `/help/assets/16-en-US.png`。对应的四个文件为 `16-zh-CN-light.png`、`16-zh-CN-dark.png`、`16-en-US-light.png` 和 `16-en-US-dark.png`。请在两种语言下分别检查浅色和深色显示效果。
+
+只调整门户的版式或交互时，修改 `website/docs/` 下的样式和脚本，或 `frontend/scripts/pages/` 下的静态页面生成逻辑。生成目录 `target/pages-site/` 会在下次生成时更新，无需手动修改或提交。
 
 ## 本地预览
 
-在仓库根目录执行：
+只查看首页时，直接用浏览器打开 `website/index.html` 即可。预览包含文档中心的完整站点时，使用 Node.js 24 和 Python 3，在仓库根目录执行以下命令。
 
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1 --directory website
+cd frontend
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build:pages
+cd ..
+python3 -m http.server 8080 --bind 127.0.0.1 --directory target/pages-site
 ```
 
-访问 <http://127.0.0.1:8080/>。也可以直接在浏览器打开 `website/index.html`。
+访问[门户首页](http://127.0.0.1:8080/)、[中文文档](http://127.0.0.1:8080/docs/)或[英文文档](http://127.0.0.1:8080/docs/en/)。`build:pages` 会生成并自动检查静态站点。修改内容后，在仓库根目录重新运行 `npm --prefix frontend run build:pages` 并刷新浏览器即可。依赖发生变化时，先在 `frontend/` 目录重新执行上面的 `npm ci` 命令。
 
 ## GitHub Stars
 
@@ -52,6 +73,6 @@ GitHub 可能延迟调度。公开仓库连续 60 天无活动时，[GitHub 会�
 3. 等待 **Publish AutoWonder portal** 工作流成功。如果 `github-pages` 环境要求审批，按仓库规则审批。
 4. 访问 <https://aliyun.github.io/alibabacloud-autowonder/>。
 
-后续修改 `website/` 并合入 `main` 后会自动发布。首次启用 Pages 晚于合并时，可手动运行工作流。工作流仅向上游仓库的 Pages 发布，不部署到 fork；无需个人访问令牌。
+门户、共享帮助内容、页面生成脚本、前端依赖或发布工作流的变更合入 `main` 后会自动触发发布。工作流先将 Stars 数量写入首页，再运行 `npm run build:pages`，检查通过后只上传 `target/pages-site/`。完整的触发路径见 [pages.yml](../.github/workflows/pages.yml)。
 
-网站发布与 AutoWonder 应用部署相互独立。
+首次启用 Pages 晚于合并时，可手动运行工作流。工作流仅向上游仓库的 Pages 发布，无需个人访问令牌。网站发布与 AutoWonder 应用部署相互独立。

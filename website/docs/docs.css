@@ -5,13 +5,40 @@
   --blue: #1647cf;
   --line: #e1e7f2;
   --pale: #f3f7ff;
+  --surface: #fff;
+  --hero: linear-gradient(105deg, #f5f9ff, #edf4ff 68%, #f7fbff);
+  --field: #cddaf5;
+  --tile: #eaf1ff;
+  --teal: #077a83;
+  --teal-tile: #e3f8f5;
+  --purple: #6845b5;
+  --purple-tile: #f1edff;
   --bar: 68px;
-  scroll-padding-top: calc(var(--bar) + 24px);
+  color-scheme: light;
+}
+main[id], main [id] { scroll-margin-top: calc(var(--bar) + 24px) }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f5fc;
+  --text: #d0d9e9;
+  --muted: #a6b4cc;
+  --blue: #8bb4ff;
+  --line: #2b3950;
+  --pale: #18263d;
+  --surface: #101826;
+  --hero: linear-gradient(105deg, #142239, #1b2f52 68%, #14243c);
+  --field: #40587c;
+  --tile: #1b3053;
+  --teal: #6ee0d1;
+  --teal-tile: #14383d;
+  --purple: #c2acff;
+  --purple-tile: #30294e;
 }
 * { box-sizing: border-box }
 body {
   margin: 0;
   color: var(--text);
+  background: var(--surface);
   font: 16px/1.8 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -24,19 +51,27 @@ button, input { font: inherit; color: inherit }
 button { border: 0; cursor: pointer; background: none; padding: 0 }
 svg { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .wrap { width: min(1120px, 90%); margin: auto }
-.skip { position: fixed; top: -80px; padding: 8px; background: white; z-index: 10 }
+.skip { position: fixed; top: -80px; padding: 8px; background: var(--surface); z-index: 10 }
 .skip:focus { top: 0 }
-header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: white }
+header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: var(--surface) }
 .bar, .bar nav, footer { display: flex; align-items: center }
 .bar { height: var(--bar); font-size: 15px }
 .bar img { display: block }
-.home { margin-left: 20px; border-left: 1px solid #ccd5e6; padding-left: 20px; font-weight: 600; color: var(--ink); line-height: 22px; font-size: 17px }
-.bar nav { gap: 32px; margin-left: auto }
+[data-theme="dark"] .bar img { filter: brightness(2.7) }
+.home { margin-left: 20px; border-left: 1px solid var(--line); padding-left: 20px; font-weight: 600; color: var(--ink); line-height: 22px; font-size: 17px }
+.bar nav { gap: 26px; margin-left: auto }
+.locale, .theme:not([hidden]) { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 40px }
+.locale { position: relative; padding-left: 24px }
+.locale::before { content: ""; height: 20px; border-left: 1px solid var(--line); position: absolute; left: 0 }
+.theme { width: 40px; margin-left: -14px; border-radius: 50% }
+.theme:hover, .locale:hover { color: var(--blue); text-decoration: none }
+.theme:hover { background: var(--pale) }
+:root:not([data-theme="dark"]) .sun, [data-theme="dark"] .moon { display: none }
 footer { border-top: 1px solid var(--line); color: var(--muted); padding: 26px 0; font-size: 14px; gap: 24px }
 footer a:last-child { margin-left: auto }
 
 /* 手册入口 */
-.intro { background: linear-gradient(105deg, #f5f9ff, #edf4ff 68%, #f7fbff); border-bottom: 1px solid var(--line) }
+.intro { background: var(--hero); border-bottom: 1px solid var(--line) }
 .intro .wrap { padding: 54px 0; background: url("assets/manual.svg") right center / 42% auto no-repeat }
 .intro h1 { font-size: 44px; letter-spacing: .03em }
 .intro form:not([hidden]) {
@@ -47,32 +82,32 @@ footer a:last-child { margin-left: auto }
   padding: 5px 5px 5px 19px;
   gap: 12px;
   color: var(--muted);
-  border: 1px solid #cddaf5;
+  border: 1px solid var(--field);
   border-radius: 10px;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 6px 22px #29559e0e;
 }
 .intro input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent }
 .intro form:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px #184dc61c }
-.intro button { background: var(--blue); color: white; padding: 8px 26px; border-radius: 7px }
-.intro button:hover { background: #072da4 }
+.intro input::placeholder { color: var(--muted); opacity: 1 }
+.intro button { background: #2051dd; color: white; padding: 8px 26px; border-radius: 7px }
+.intro button:hover { background: #143bbb }
 .intro nav, .guide nav { display: flex; gap: 4px 20px; flex-wrap: wrap; font-size: 14px; color: var(--blue) }
 .intro nav span { color: var(--muted) }
 .library { padding: 46px 0 72px; display: grid; grid-template-columns: minmax(0, 1fr) 28%; gap: 7%; align-items: start }
-.library h2 { font-size: 24px; margin-bottom: 8px }
-.guide { padding: 26px 0; display: flex; gap: 20px }
+.library h2 { font-size: 23px; margin-bottom: 6px }
+#guides h2:not(:first-child) { margin-top: 30px }
+.guide { padding: 22px 0; display: flex; gap: 20px }
 .guide + .guide { border-top: 1px solid var(--line) }
-.guide svg { width: 52px; height: 52px; padding: 10px; color: var(--blue); background: #eaf1ff; border-radius: 12px }
-.guide .cloud { color: #077a83; background: #e3f8f5 }
-.guide .prototype { color: #6845b5; background: #f1edff }
-.guide h3 { font-size: 21px }
-.guide p { font-size: 15px; color: var(--muted); margin: 8px 0 13px }
+.guide svg { width: 48px; height: 48px; padding: 11px; color: var(--blue); background: var(--tile); border-radius: 12px }
+.guide :is(.qca,.im-integration,.runtime-hooks) { color: var(--teal); background: var(--teal-tile) }
+.guide :is(.prototype-design,.best-practices,.faq) { color: var(--purple); background: var(--purple-tile) }
+.guide h3 { font-size: 19px; margin-bottom: 8px }
 .files { border-left: 1px solid var(--line); padding-left: 32px }
 .files h2 { font-size: 20px }
 .download { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 14px; border-bottom: 1px solid var(--line); font-weight: 550; overflow-wrap: anywhere }
 .download small { display: block; font-weight: 400; color: var(--muted); font-size: 13px }
-.download svg, .context, #matches button, .back, .related, article :is(p,li) a { color: var(--blue) }
-.context { display: inline-block; margin-top: 20px; font-size: 14px }
+.download svg, .back, .related, .markdown a { color: var(--blue) }
 #matches { overflow-wrap: anywhere }
 #matches button { color: var(--blue); font-size: 14px }
 #matches a { display: block; padding: 18px 0; border-bottom: 1px solid var(--line) }
@@ -81,6 +116,7 @@ footer a:last-child { margin-left: auto }
 
 /* 文章与目录 */
 .reader { display: grid; grid-template-columns: 242px minmax(0, 760px); gap: 6%; align-items: start; padding: 44px 0 76px }
+.reader:not(:has(aside)) { display: block; max-width: 760px }
 aside { position: sticky; top: calc(var(--bar) + 24px); max-height: calc(100dvh - var(--bar) - 48px); overflow-y: auto; scrollbar-width: thin }
 summary { color: var(--ink); cursor: pointer; font-weight: 600 }
 aside nav { margin-top: 12px; font-size: 14px; line-height: 1.55 }
@@ -95,7 +131,11 @@ article h1 { margin: 12px 0 24px; font-size: 34px }
 article h2 { margin: 48px 0 16px; font-size: 26px; border-top: 1px solid var(--line); padding-top: 24px }
 article h3 { margin: 32px 0 14px; font-size: 21px }
 article h4 { margin: 26px 0 12px; font-size: 18px }
-article p, article > :is(ul,ol) { margin: 14px 0 }
+article p, .markdown > :is(ul,ol) { margin: 14px 0 }
+.markdown > h2:first-child { margin-top: 0 }
+.help-faq { border-top: 1px solid var(--line); padding: 12px 0 }
+.help-faq > p:first-child { font-size: 18px; line-height: 1.65 }
+blockquote { background: var(--pale); margin: 18px 0; border-left: 3px solid var(--blue); padding: 1px 18px }
 article :is(ul,ol) { padding-left: 1.5em }
 li { margin: 8px 0 }
 li::marker { color: var(--blue) }
@@ -103,15 +143,18 @@ strong { color: var(--ink); font-weight: 600 }
 .zoom { cursor: zoom-in; display: block; margin: 22px 0 }
 .zoom img { display: block; max-width: 100%; height: auto; margin: auto; border: 1px solid var(--line); border-radius: 8px }
 .zoom:hover img { border-color: var(--blue) }
-article .download { background: var(--pale); border: 1px solid var(--line); padding: 14px 20px; border-radius: 8px }
+.markdown a[download] { display: inline-block; max-width: 100%; background: var(--pale); border: 1px solid var(--line); padding: 6px 14px; border-radius: 8px }
 .table-scroll { overflow: auto; margin: 16px 0 }
-table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.65 }
+th { min-width: 9em }
 th, td { border: 1px solid var(--line); text-align: left; padding: 8px 14px }
 th { background: var(--pale) }
-pre { background: #f5f7fb; color: #243455; padding: 18px; white-space: pre-wrap; font: 14px/1.8 SFMono-Regular, Consolas, monospace; border-radius: 8px }
+pre { background: var(--pale); color: var(--ink); padding: 18px; white-space: pre-wrap; font: 14px/1.8 SFMono-Regular, Consolas, monospace; border-radius: 8px }
+:not(pre) > code { background: var(--pale); border-radius: 4px; padding: 2px 5px; font-size: .92em }
 pre button { display: block; margin-left: auto; color: var(--blue); font-size: 13px }
 .related { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 24px }
-dialog { padding: 12px; max-width: 96vw; max-height: 96dvh; border: 0; border-radius: 12px }
+.related a[rel="next"] { margin-left: auto }
+dialog { padding: 12px; max-width: 96vw; max-height: 96dvh; border: 0; border-radius: 12px; background: var(--surface); color: var(--text) }
 dialog::backdrop { background: #111937c9 }
 dialog img { display: block; max-width: 100%; max-height: 82dvh; margin: auto }
 dialog form { display: flex; justify-content: space-between; gap: 16px; color: var(--blue); padding: 0 4px 10px; font-size: 14px }
@@ -126,7 +169,10 @@ body:has(dialog[open]) { overflow: hidden }
   .bar img { width: 105px; height: auto }
   .home { margin-left: 10px; padding-left: 10px; font-size: 15px }
   .bar nav, footer { gap: 12px; font-size: 13px }
-  .intro .wrap { padding: 32px 0; background-size: 148px; background-position: right -9px top -2px }
+  .bar .site { display: none }
+  .locale { padding-left: 14px }
+  .theme { margin-left: -8px }
+  .intro .wrap { padding: 32px 0; background-size: 148px; background-position: right -9px top -8px }
   .intro h1 { font-size: clamp(24px, 5vw, 32px) }
   .intro form:not([hidden]) { width: 100%; padding-left: 12px; gap: 8px }
   .intro button { padding: 7px 15px }
@@ -144,8 +190,18 @@ body:has(dialog[open]) { overflow: hidden }
   article h3 { font-size: 19px }
   article :is(ul,ol) { padding-left: 1.2em }
 }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .intro .wrap { background-image: none }
-  .bar nav a:first-child, footer a:first-child { display: none }
+  .bar .github, footer a:first-child, .locale::before { display: none }
+  .locale { padding: 0; min-width: 40px }
+  .bar nav { gap: 8px }
+  .theme { margin-right: -8px }
+  .intro input { font-size: 16px }
+  footer { flex-wrap: wrap }
   .intro nav span { display: none }
+}
+@media (max-width: 420px) {
+  .locale span { display: none }
+  .bar img { width: 92px }
+  .home { font-size: 14px }
 }

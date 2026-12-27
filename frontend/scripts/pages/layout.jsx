@@ -1,0 +1,164 @@
+import { Fragment } from 'react'
+
+const repo = 'https://github.com/aliyun/alibabacloud-autowonder'
+const icons = {
+  language: 'M2 5h12M8 2v3M11 5c-1 6-4 10-9 12M4 9c1 3 3 5 6 6m1 7 5-13h1l5 13m-9-4h7',
+  moon: 'M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  arrow: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  'getting-started': 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9l2 1m-2 3 2 1m8-4 2-1m-2 5 2-1',
+  'user-guide': 'M3 3h7v6H3zM14 15h7v6h-7zM7 9v6a3 3 0 0 0 3 3h4m0-12h6m-3-3 3 3-3 3',
+  'prototype-design': 'M9 20H3V4h18v6M3 9h18M8 9v11m4 1 1-4 6-6 3 3-6 6-4 1Zm6-9 3 3',
+  qca: 'M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.5 4.5 0 0 1 0 9M12 21V11m-4 4 4-4 4 4',
+  'im-integration': 'M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9ZM7 9h10M7 13h6',
+  'runtime-hooks': 'M2 4h20v16H2zM6 9l3 3-3 3m6 0h5',
+  'best-practices': 'M9 17h6m-6 3h6m-4 2h2M9 17C9 14 5 14 5 9a7 7 0 0 1 14 0c0 5-4 5-4 8m-5-7 2 2 3-4',
+  faq: 'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0ZM9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01',
+}
+
+function Icon({ name }) {
+  return <svg viewBox="0 0 24 24" className={name} aria-hidden="true">
+    <path d={icons[name] ?? icons['getting-started']} />
+  </svg>
+}
+
+function Library({ articles, downloads, help: { portal: t } }) {
+  const fileLabels = {
+    'auto-wonder.zip': t.skill,
+    'AutoWonder-E2E-customer-kit.zip': t.e2e,
+    'initialize-autowonder-harness.zip': t.harness,
+  }
+  return <main id="main">
+    <div className="intro">
+      <div className="wrap">
+        <h1>{t.title}</h1>
+        <form role="search" hidden>
+          <Icon name="search" />
+          <input type="search" placeholder={t.placeholder} aria-label={t.placeholder} autoComplete="off" />
+          <button>{t.search}</button>
+        </form>
+        <nav aria-label={t.quick}>
+          <span>{t.quick}</span>
+          {articles.filter(a => a.group).map(a => <a key={a.id} href={'#group-' + a.id}>{a.group}</a>)}
+        </nav>
+      </div>
+    </div>
+    <div className="wrap library">
+      <section id="guides">
+        {articles.map(a => <Fragment key={a.id}>
+          {a.group && <h2 id={'group-' + a.id}>{a.group}</h2>}
+          <div className="guide">
+            <Icon name={a.id} />
+            <div>
+              <h3><a href={a.file}>{a.title}</a></h3>
+              <nav aria-label={a.title}>
+                {a.outline.filter(h => h.level === 2).map(h =>
+                  <a key={h.id} href={a.file + '#' + h.id}>{h.title}</a>)}
+                {!a.outline.length && a.search.slice(1, 3).map(s =>
+                  <a key={s.href} href={s.href}>{s.title}</a>)}
+              </nav>
+            </div>
+          </div>
+        </Fragment>)}
+      </section>
+      <section id="matches" hidden>
+        <h2 role="status" data-searching={t.searching} data-results={t.results} data-empty={t.noResults} data-error={t.error} />
+        <button type="button">{t.all}</button>
+        <div />
+      </section>
+      <section className="files">
+        <h2>{t.files}</h2>
+        {downloads.map(file => <a key={file.name} className="download" download={file.name} href={file.link}>
+          <span>{fileLabels[file.name] ?? file.name}
+            <small>ZIP · {file.bytes < 1024 ? file.bytes + ' B' : Math.ceil(file.bytes / 1024) + ' KB'}</small>
+          </span>
+          <Icon name="arrow" />
+        </a>)}
+      </section>
+    </div>
+  </main>
+}
+
+function Reader({ articles, article, help }) {
+  const t = help.portal
+  const idx = articles.indexOf(article)
+  const prev = articles[idx - 1]
+  const next = articles[idx + 1]
+  return <main id="main" className="wrap reader">
+    {article.outline.length > 0 && <aside>
+      <details open>
+        <summary>{help.outline}</summary>
+        <nav aria-label={help.outline}>
+          {article.outline.map(h =>
+            <a key={h.id} className={'level-' + h.level} href={'#' + h.id}>{h.title}</a>)}
+        </nav>
+      </details>
+    </aside>}
+    <article data-copy={help.code.copy} data-copied={help.code.copied}
+      data-selected={t.selected} data-copy-label={help.code.copyLabel}>
+      <a className="back" href="./">← {t.all}</a>
+      <h1>{article.title}</h1>
+      <div className="markdown" dangerouslySetInnerHTML={{ __html: article.body }} />
+      <nav className="related">
+        {prev && <a href={prev.file} rel="prev">← {prev.label}</a>}
+        {next && <a href={next.file} rel="next">{next.label} →</a>}
+      </nav>
+    </article>
+    {article.images && <dialog aria-label={t.original}>
+      <form method="dialog">
+        <a target="_blank" rel="noopener noreferrer">{t.original} ↗</a>
+        <button>{t.close} ✕</button>
+      </form>
+      <img alt="" />
+    </dialog>}
+  </main>
+}
+
+export function Page(props) {
+  const { article, articles, help: { portal: t }, locale, other, prefix } = props
+  const home = prefix + '../'
+  const alternate = prefix + (other.dir ? other.dir + '/' : '') + (article?.file ?? '')
+  const language = other.help.portal.language
+  const description = article
+    ? article.outline.map(h => h.title).join(' · ') || article.search[1]?.title
+    : articles.map(a => a.label).join(' · ')
+  return <html lang={locale}>
+    <head>
+      <meta charSet="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>{article ? article.title + ' · ' + t.title : t.title}</title>
+      <meta name="description" content={description} />
+      <link rel="alternate" hrefLang={other.locale} href={alternate} />
+      <link rel="icon" href="data:," />
+      <script src={prefix + 'preferences.js'} />
+      <link rel="stylesheet" href={prefix + 'docs.css'} />
+      <script src={prefix + (article ? 'article.js' : 'search.js')} defer />
+    </head>
+    <body id="top">
+      <a className="skip" href="#main">{t.skip}</a>
+      <header>
+        <div className="wrap bar">
+          <a href={home} aria-label={'AutoWonder ' + t.home}><img src={home + 'assets/autowonder.svg'} alt="AutoWonder" width="126" height="40" /></a>
+          <a className="home" href="./" aria-current={article ? undefined : 'page'}>{t.name}</a>
+          <nav aria-label={t.navigation}>
+            <a className="site" href={home}>{t.home}</a>
+            <a className="github" href={repo}>GitHub ↗</a>
+            <a className="locale" href={alternate} hrefLang={other.locale} lang={other.locale}
+              title={language} aria-label={language}><Icon name="language" /><span>{language}</span></a>
+            <button className="theme" hidden data-light={t.toLight} data-dark={t.toDark}>
+              <Icon name="sun" /><Icon name="moon" />
+            </button>
+          </nav>
+        </div>
+      </header>
+      {article ? <Reader {...props} /> : <Library {...props} />}
+      <footer className="wrap">
+        <a href={home}>AutoWonder</a>
+        <a href={home + '#community'}>{t.community}</a>
+        <a href={repo + '/issues'}>{t.feedback} ↗</a>
+        <a href="#top">{t.top} ↑</a>
+      </footer>
+    </body>
+  </html>
+}
