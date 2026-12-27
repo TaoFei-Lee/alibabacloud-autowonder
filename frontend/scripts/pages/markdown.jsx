@@ -5,13 +5,6 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { helpImageSrc, remarkChapterLayout, remarkSectionIds } from '../../src/features/help/helpContent'
 
-// These historical H4 links are below the depth of the app's outline.
-const subheadings = {
-  'user-guide-testing': ['mobile', 'e2e'],
-  'qca-public': ['software'],
-  'qca-vpc': ['prerequisites', 'endpoint', 'sandbox'],
-}
-
 export function renderChapter(chapter, { locale, prefix, home, help, downloads, publishAsset }) {
   const { id, title, markdown, sections } = chapter
   const components = {
@@ -56,26 +49,19 @@ export function renderChapter(chapter, { locale, prefix, home, help, downloads, 
   let current = entry(title)
   current.label = help.chapterLabels[id]
   search.push(current)
-  let parent
-  let childIndex = 0
+  let section
   let question = 0
   for (const el of body.children) {
     if (el.matches('h2,h3,h4')) {
-      if (el.id) {
-        parent = el.id
-        childIndex = 0
-        // Preserve short fragment links shared before moving the manuals to the Help corpus.
-        if (['user-guide', 'qca', 'prototype-design'].includes(id) && el.id.startsWith(id + '-')) {
-          const alias = el.ownerDocument.createElement('span')
-          alias.id = el.id.slice(id.length + 1)
-          el.prepend(alias)
-        }
-      } else {
-        el.id = subheadings[parent]?.[childIndex] ?? parent + '-part-' + (childIndex + 1)
-        childIndex++
+      section = sections[outline.length]
+      assert.ok(section && section.id === el.id, id + ': missing section metadata for ' + el.textContent)
+      // Preserve short fragment links shared before moving the manuals to the Help corpus.
+      if (['user-guide', 'qca', 'prototype-design'].includes(id) && el.id.startsWith(id + '-')) {
+        const alias = el.ownerDocument.createElement('span')
+        alias.id = el.id.slice(id.length + 1)
+        el.prepend(alias)
       }
-      const section = sections.find(s => s.id === el.id)
-      outline.push({ id: el.id, title: section?.navTitle ?? el.textContent, level: Number(el.tagName[1]) })
+      outline.push({ id: el.id, title: section.navTitle ?? el.textContent, level: section.level ?? 2 })
       current = entry(el.textContent, el.id)
       search.push(current)
     } else if (el.matches('.help-faq')) {
@@ -84,13 +70,16 @@ export function renderChapter(chapter, { locale, prefix, home, help, downloads, 
       current.text = Array.from(el.children).slice(1).map(p => p.textContent).join(' ')
       search.push(current)
     } else {
+      // Keep the former #software link on the bold introduction, outside the outline.
+      if (section?.id === 'qca-public' && el.matches('p') && el.childNodes.length === 1 &&
+          el.firstChild.nodeName === 'STRONG' && !body.querySelector('#software')) {
+        el.id = 'software'
+      }
       current.text += el.textContent + ' '
       for (const image of el.querySelectorAll('img')) current.text += image.alt + ' '
     }
   }
-  for (const section of sections) {
-    assert.ok(outline.some(h => h.id === section.id), 'Missing heading: ' + section.id)
-  }
+  assert.equal(outline.length, sections.length, id + ': section count')
   assert.ok(body.textContent.trim(), 'Empty page: ' + id)
   for (const item of search) item.text = item.text.replace(/\s+/g, ' ').trim()
   return { body: body.innerHTML, outline, search, images: body.querySelector('img') !== null }

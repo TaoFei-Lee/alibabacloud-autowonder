@@ -4,7 +4,7 @@ export interface HelpChapter {
   id: string;
   title: string;
   markdown: string;
-  sections: { id: string; title: string; navTitle?: string; level?: 2 | 3 }[];
+  sections: { id: string; title: string; navTitle?: string; level?: 2 | 3 | 4 }[];
 }
 
 // Both the in-app Help Center and the static Pages renderer use this chapter order.

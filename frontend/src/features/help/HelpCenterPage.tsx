@@ -65,6 +65,7 @@ export function HelpCenterPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [activeSection, setActiveSection] = useState(0);
   const article = useRef<HTMLElement>(null);
+  const outline = useRef<HTMLElement>(null);
   const chapterIndex = Math.max(0, chapters?.findIndex((item) => item.id === params.get('chapter')) ?? 0);
   const chapter = chapters?.[chapterIndex];
 
@@ -92,11 +93,12 @@ export function HelpCenterPage() {
       return;
     }
     if (!container) return;
-    const headings = Array.from(container.querySelectorAll<HTMLElement>('h2[id], h3[id]'));
-    const target = headings.find((heading) => `#${heading.id}` === location.hash);
+    const headings = Array.from(container.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]'));
+    const targetIndex = headings.findIndex((heading) => `#${heading.id}` === location.hash);
+    const target = headings[targetIndex];
     // Mobile reads in the document flow; desktop keeps its independently scrolling article.
+    const headingHeight = isMobile ? container.previousElementSibling?.clientHeight ?? 0 : 0;
     if (isMobile) {
-      const headingHeight = container.previousElementSibling?.clientHeight ?? 0;
       window.scrollTo?.(0, Math.max(0, (target ?? container).getBoundingClientRect().top + window.scrollY - headingHeight - 24));
     } else {
       container.scrollTo?.(0, target
@@ -104,10 +106,15 @@ export function HelpCenterPage() {
         : 0);
     }
     const updateSection = () => {
-      const top = isMobile ? 100 : container.getBoundingClientRect().top + 100;
+      const top = isMobile ? headingHeight : container.getBoundingClientRect().top;
+      // A short final section may never reach the usual activation line.
+      if (!isMobile && container.scrollTop > 0 && container.scrollHeight - container.scrollTop <= container.clientHeight + 1) {
+        setActiveSection(target && target.getBoundingClientRect().top >= top ? targetIndex : headings.length - 1);
+        return;
+      }
       let active = 0;
       headings.forEach((heading, index) => {
-        if (heading.getBoundingClientRect().top <= top) active = index;
+        if (heading.getBoundingClientRect().top <= top + 56) active = index;
       });
       setActiveSection(active);
     };
@@ -116,6 +123,16 @@ export function HelpCenterPage() {
     updateSection();
     return () => scrollHost.removeEventListener('scroll', updateSection);
   }, [chapter, location.hash, location.key, isMobile, showIndex]);
+
+  useEffect(() => {
+    const panel = outline.current;
+    if (isMobile || !panel) return;
+    const link = panel.querySelector('a[aria-current]')?.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    if (link && (link.top < box.top || link.bottom > box.bottom)) {
+      panel.scrollTop += link.top - box.top - (box.height - link.height) / 2;
+    }
+  }, [activeSection, chapter, isMobile]);
 
   const variables = {
     '--help-primary': token.colorPrimary,
@@ -179,7 +196,7 @@ export function HelpCenterPage() {
           <div className="help-chapter-links">
             {chapters.map((item) => (
               <Fragment key={item.id}>
-                {groupStarts[item.id] && <div className="help-chapter-group">{groupStarts[item.id]}</div>}
+                {groupStarts[item.id] && <div className="help-chapter-group" title={groupStarts[item.id]}>{groupStarts[item.id]}</div>}
                 <Link to={`/help?chapter=${item.id}`} title={item.title} aria-current={item.id === chapter.id ? 'page' : undefined}>
                   {chapterLabel(item)}
                 </Link>
@@ -214,10 +231,10 @@ export function HelpCenterPage() {
         </div>
       </article>
 
-      {chapter.sections.length > 0 && <nav className="help-outline" aria-label={t('outline')}>
+      {chapter.sections.length > 0 && <nav ref={outline} className="help-outline" aria-label={t('outline')}>
         <div>{t('outline')}</div>
         {chapter.sections.map((section, index) => (
-          <Link key={section.id} title={section.title} className={section.level === 3 ? 'help-outline-step' : undefined} replace to={`/help?chapter=${chapter.id}#${section.id}`} aria-current={activeSection === index ? 'location' : undefined}>
+          <Link key={section.id} title={section.title} data-level={section.level ?? 2} replace to={`/help?chapter=${chapter.id}#${section.id}`} aria-current={activeSection === index ? 'location' : undefined}>
             {section.navTitle ?? section.title}</Link>
         ))}
       </nav>}

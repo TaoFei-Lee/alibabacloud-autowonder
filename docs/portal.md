@@ -25,6 +25,8 @@
 | 章节编排、分组起点、目录锚点和图片主题切换规则 | `frontend/src/features/help/helpContent.ts`。 |
 | 截图、示意图和下载附件 | `frontend/public/help/assets/`。Markdown 中使用 `/help/assets/` 路径，发布时转换为站内相对路径。 |
 
+两处的本页目录共用 `sections`。请按正文顺序登记二至四级标题，`level` 默认为 2，子标题分别设为 3 和 4。标题过长时可用 `navTitle` 提供简短的目录名称。无需进入目录的引导语可用加粗段落。
+
 例如，中文正文引用 `/help/assets/16-zh-CN.png`，英文正文引用 `/help/assets/16-en-US.png`。对应的四个文件为 `16-zh-CN-light.png`、`16-zh-CN-dark.png`、`16-en-US-light.png` 和 `16-en-US-dark.png`。请在两种语言下分别检查浅色和深色显示效果。
 
 只调整文档中心的版式或交互时，修改 `website/docs/` 下的样式和脚本，或 `frontend/scripts/pages/` 下的静态页面生成逻辑。

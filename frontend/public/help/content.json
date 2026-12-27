@@ -13,8 +13,23 @@
         "title": "创建或加入空间"
       },
       {
+        "id": "getting-started-1-part-1",
+        "title": "接入新项目",
+        "level": 3
+      },
+      {
+        "id": "getting-started-1-part-2",
+        "title": "加入已有项目",
+        "level": 3
+      },
+      {
         "id": "getting-started-2",
         "title": "使用平台"
+      },
+      {
+        "id": "getting-started-2-part-1",
+        "title": "将 Agent 连接到平台",
+        "level": 3
       }
     ]
   },
@@ -83,6 +98,16 @@
         "level": 3
       },
       {
+        "id": "mobile",
+        "title": "移动端测试",
+        "level": 4
+      },
+      {
+        "id": "e2e",
+        "title": "端到端（E2E）测试",
+        "level": 4
+      },
+      {
         "id": "user-guide-types",
         "title": "SDLC类型",
         "level": 3
@@ -148,7 +173,7 @@
   {
     "id": "qca",
     "title": "AW + QCA 配置手册",
-    "markdown": "\n## 一、架构图\n\n![AutoWonder 与 QCA 的分层架构，包括平台、运行时、QCA 适配器和云端执行平面](/help/assets/qca-architecture-zh-CN.png \"\")\n\n需要提前准备：\n\n- QCA的环境。\n- 一台或者多台运行时实例。\n\n## 二、QCA配置\n\n### 2.1 纯公网版本\n\n只需在 QCA 中配置 **Environments**。如无需访问内网，可跳过 VPC 配置。\n\n| 环境设置 | 用途 |\n| --- | --- |\n| **Packages（软件包）** | 添加基础环境中缺少的软件包。 |\n| **Setup script（初始化脚本）** | 首次准备沙箱时执行一次，用于拉取代码或安装依赖。 |\n| **Startup script（启动脚本）** | 每次启动或从暂停恢复时执行，用于启动数据库、开发服务器等进程。 |\n\n配置完成后点击 **Save** 保存环境。\n\n#### QCA启动的Agent默认安装的软件：\n\n**Java 相关（核心开发环境）**\n\n| 软件 | 版本 | 路径 |\n| --- | --- | --- |\n| JDK 21 (Temurin) | 21.0.13 LTS | /usr/lib/jvm/jdk-21.0.13+9 |\n| JDK 11 (OpenJDK) | 11 | /usr/lib/jvm/java-11-openjdk-amd64 |\n| Maven | 3.9.9 | /opt/maven |\n| Gradle | 8.10 | /opt/gradle-8.10 |\n\n**其他语言/工具**\n\n- Python 3.12.16 (pip 26.3)\n- Node.js v22.23.2 (npm 10.9.8, yarn 1.22.22)\n- Go 1.22.5\n- Rust 1.99.1\n- Git 2.34.1\n\n**数据库/中间件客户端**\n\n- psql (PostgreSQL) 14.24 客户端\n- redis-cli 6.0.16\n\n**构建/网络工具**\n\n- gcc/g++ 13.4、make 4.3、cmake 3.22.1、curl、wget\n\n**未安装** ：Docker、kubectl、MySQL 客户端。\n\n### 2.2 VPC版本（QCA国内版本已支持，国际版暂定）\n\n如果需要连接VPC内部工具，比如在VPC部署的GitLab仓库，就需要使用VPC版本。\n\n#### 2.2.1 前置准备\n\n需要联系QCA的PD加下白名单。提供：\n\n- Qoder 账号的 ID（QCA → User Info）：\n- 企业 VPC 所属的阿里云主账号 UID：\n- 希望访问的内网 IP 或网段（例如 10.0.1.8 或 10.0.1.0/24）：\n\n如果是组织级别提交，提供：\n\n- Cloud Agent 组织 ID：\n- 企业 VPC 所属的阿里云主账号 UID：\n- 希望访问的内网 IP 或网段（例如 10.0.1.8 或 10.0.1.0/24）：\n\n#### 2.2.2 配置终端节点\n\n配置步骤：\n\n1. 打开VPC，选择华北2（北京），进入VPC → 私网连接 → 创建终端节点。\n2. 终端节点类型：选择“反向终端节点”。可用的服务：选择 com.aliyuncs.privatelink.cn-beijing.epsrv-2zedswpbxlxxhf62wts3（注意，只支持北京Region，如果客户的VPC是在其他Region，需要启用跨地域端点）。\n3. 选择目标服务所在的VPC，在可用区内选择有空闲IP的交换机与安全组。\n4. 如果页面显示连接，点击发起连接。从详情页复制两个ID：\n   - VPC ID\n   - 终端节点 ID\n\n#### 2.2.3 沙箱验证内网\n\n切到已开通的组织，新建一个北京云沙箱会话。直接发给助手就行。测试在沙箱里面执行。\n\n```text\n请在当前沙箱测试到内网IP 10.0.1.8的TCP 443端口是否建立连接，超时5秒。只测试这个端口，告诉我连接结果与错误信息。\n```\n\n如果可以正常访问到，再访问一次平时使用的接口或者页面，确认返回的内容符合预期。\n\n对于有域名的场景，比如代码仓库使用的是域名，可以让助手再做一次临时验证。有可能企业私有域名无法自动解析。\n\n```text\n请在当前沙箱里面执行下面命令，只返回HTTP状态码或者错误信息，不要关闭证书校验。\n\ncurl --noproxy '*' --connect-timeout 5 --max-time 10 \\\n  --resolve git.corp.example:443:10.0.1.8 \\\n  -sS -o /dev/null -w 'HTTP %{http_code}\\n' https://git.corp.example/\n```\n\n替换两处域名、内网IP和端口。如果域名无法解析，**需要在沙箱启动脚本中为固定IP配置/etc/hosts映射。如果IP有变更，要记得同步做更新。**\n\n## 三、AW配置\n\n### 3.1 创建运行时实例\n\n在「空间设置 → 运行时实例」中点击「创建运行时」。\n\n![运行时实例列表和创建运行时入口](/help/assets/20-zh-CN.png \"\")\n\n### 3.2 创建执行智能体\n\n这里可以配置Qoder、Qoder CN、QCA三种类型（后续还会有更多扩展）。以下以QCA为例：\n\n![选择 QCA 客户端，设置 QCA 服务、个人访问令牌和环境](/help/assets/21-zh-CN.png \"\")\n\n注意：\n\n- 代码仓库使用HTTPS协议，配置访问令牌。\n- 如果是QCA国际版，VPC版本还有点问题，等QCA的反馈。\n\n### 3.3 测试效果\n\n上面配置了需求澄清数字员工，可以新建一个工单，做下需求澄清。如果能够正常工作，说明环境好了。\n\n1. 在工单详情页打开「AI 需求澄清」，选择小队和数字员工并开始澄清。确认收到正常回复。\n\n![在工单的 AI 需求澄清面板中选择小队和数字员工](/help/assets/25-zh-CN.png \"\")\n\n2. 在 QCA 侧确认运行状态。\n\n   在 QCA 的 **Agents** 列表中，按名称或 ID 找到本次会话对应的智能体。确认 **Status** 为 **Active**，并检查 **Last updated** 是否与本次执行时间相符。\n\n### 3.4 配置Qoder CLI作为执行器\n\n在运行时实例里面除了配置QCA，也支持配置本地Qoder CLI。只不过跟之前的配置相比，有一点要注意：需要给数字员工绑定环境变量（QODER_PERSONAL_ACCESS_TOKEN）。\n\n1. 在「环境变量」中将 `QODER_PERSONAL_ACCESS_TOKEN` 创建为私密变量。\n\n![环境变量列表中的私密变量 QODER_PERSONAL_ACCESS_TOKEN](/help/assets/22-zh-CN.png \"\")\n\n2. 在数字员工的配置中挂载变量并发布。\n\n![数字员工配置中已发布的环境变量绑定](/help/assets/23-zh-CN.png \"\")\n\n3. 在运行时中创建 Qoder CLI 执行器。\n\n这样这个数字员工就可以正常启动Qoder CLI了。\n",
+    "markdown": "\n## 一、架构图\n\n![AutoWonder 与 QCA 的分层架构，包括平台、运行时、QCA 适配器和云端执行平面](/help/assets/qca-architecture-zh-CN.png \"\")\n\n需要提前准备：\n\n- QCA的环境。\n- 一台或者多台运行时实例。\n\n## 二、QCA配置\n\n### 2.1 纯公网版本\n\n只需在 QCA 中配置 **Environments**。如无需访问内网，可跳过 VPC 配置。\n\n| 环境设置 | 用途 |\n| --- | --- |\n| **Packages（软件包）** | 添加基础环境中缺少的软件包。 |\n| **Setup script（初始化脚本）** | 首次准备沙箱时执行一次，用于拉取代码或安装依赖。 |\n| **Startup script（启动脚本）** | 每次启动或从暂停恢复时执行，用于启动数据库、开发服务器等进程。 |\n\n配置完成后点击 **Save** 保存环境。\n\n**QCA 启动的 Agent 默认安装的软件：**\n\n**Java 相关（核心开发环境）**\n\n| 软件 | 版本 | 路径 |\n| --- | --- | --- |\n| JDK 21 (Temurin) | 21.0.13 LTS | /usr/lib/jvm/jdk-21.0.13+9 |\n| JDK 11 (OpenJDK) | 11 | /usr/lib/jvm/java-11-openjdk-amd64 |\n| Maven | 3.9.9 | /opt/maven |\n| Gradle | 8.10 | /opt/gradle-8.10 |\n\n**其他语言/工具**\n\n- Python 3.12.16 (pip 26.3)\n- Node.js v22.23.2 (npm 10.9.8, yarn 1.22.22)\n- Go 1.22.5\n- Rust 1.99.1\n- Git 2.34.1\n\n**数据库/中间件客户端**\n\n- psql (PostgreSQL) 14.24 客户端\n- redis-cli 6.0.16\n\n**构建/网络工具**\n\n- gcc/g++ 13.4、make 4.3、cmake 3.22.1、curl、wget\n\n**未安装** ：Docker、kubectl、MySQL 客户端。\n\n### 2.2 VPC版本（QCA国内版本已支持，国际版暂定）\n\n如果需要连接VPC内部工具，比如在VPC部署的GitLab仓库，就需要使用VPC版本。\n\n#### 2.2.1 前置准备\n\n需要联系QCA的PD加下白名单。提供：\n\n- Qoder 账号的 ID（QCA → User Info）：\n- 企业 VPC 所属的阿里云主账号 UID：\n- 希望访问的内网 IP 或网段（例如 10.0.1.8 或 10.0.1.0/24）：\n\n如果是组织级别提交，提供：\n\n- Cloud Agent 组织 ID：\n- 企业 VPC 所属的阿里云主账号 UID：\n- 希望访问的内网 IP 或网段（例如 10.0.1.8 或 10.0.1.0/24）：\n\n#### 2.2.2 配置终端节点\n\n配置步骤：\n\n1. 打开VPC，选择华北2（北京），进入VPC → 私网连接 → 创建终端节点。\n2. 终端节点类型：选择“反向终端节点”。可用的服务：选择 com.aliyuncs.privatelink.cn-beijing.epsrv-2zedswpbxlxxhf62wts3（注意，只支持北京Region，如果客户的VPC是在其他Region，需要启用跨地域端点）。\n3. 选择目标服务所在的VPC，在可用区内选择有空闲IP的交换机与安全组。\n4. 如果页面显示连接，点击发起连接。从详情页复制两个ID：\n   - VPC ID\n   - 终端节点 ID\n\n#### 2.2.3 沙箱验证内网\n\n切到已开通的组织，新建一个北京云沙箱会话。直接发给助手就行。测试在沙箱里面执行。\n\n```text\n请在当前沙箱测试到内网IP 10.0.1.8的TCP 443端口是否建立连接，超时5秒。只测试这个端口，告诉我连接结果与错误信息。\n```\n\n如果可以正常访问到，再访问一次平时使用的接口或者页面，确认返回的内容符合预期。\n\n对于有域名的场景，比如代码仓库使用的是域名，可以让助手再做一次临时验证。有可能企业私有域名无法自动解析。\n\n```text\n请在当前沙箱里面执行下面命令，只返回HTTP状态码或者错误信息，不要关闭证书校验。\n\ncurl --noproxy '*' --connect-timeout 5 --max-time 10 \\\n  --resolve git.corp.example:443:10.0.1.8 \\\n  -sS -o /dev/null -w 'HTTP %{http_code}\\n' https://git.corp.example/\n```\n\n替换两处域名、内网IP和端口。如果域名无法解析，**需要在沙箱启动脚本中为固定IP配置/etc/hosts映射。如果IP有变更，要记得同步做更新。**\n\n## 三、AW配置\n\n### 3.1 创建运行时实例\n\n在「空间设置 → 运行时实例」中点击「创建运行时」。\n\n![运行时实例列表和创建运行时入口](/help/assets/20-zh-CN.png \"\")\n\n### 3.2 创建执行智能体\n\n这里可以配置Qoder、Qoder CN、QCA三种类型（后续还会有更多扩展）。以下以QCA为例：\n\n![选择 QCA 客户端，设置 QCA 服务、个人访问令牌和环境](/help/assets/21-zh-CN.png \"\")\n\n注意：\n\n- 代码仓库使用HTTPS协议，配置访问令牌。\n- 如果是QCA国际版，VPC版本还有点问题，等QCA的反馈。\n\n### 3.3 测试效果\n\n上面配置了需求澄清数字员工，可以新建一个工单，做下需求澄清。如果能够正常工作，说明环境好了。\n\n1. 在工单详情页打开「AI 需求澄清」，选择小队和数字员工并开始澄清。确认收到正常回复。\n\n![在工单的 AI 需求澄清面板中选择小队和数字员工](/help/assets/25-zh-CN.png \"\")\n\n2. 在 QCA 侧确认运行状态。\n\n   在 QCA 的 **Agents** 列表中，按名称或 ID 找到本次会话对应的智能体。确认 **Status** 为 **Active**，并检查 **Last updated** 是否与本次执行时间相符。\n\n### 3.4 配置Qoder CLI作为执行器\n\n在运行时实例里面除了配置QCA，也支持配置本地Qoder CLI。只不过跟之前的配置相比，有一点要注意：需要给数字员工绑定环境变量（QODER_PERSONAL_ACCESS_TOKEN）。\n\n1. 在「环境变量」中将 `QODER_PERSONAL_ACCESS_TOKEN` 创建为私密变量。\n\n![环境变量列表中的私密变量 QODER_PERSONAL_ACCESS_TOKEN](/help/assets/22-zh-CN.png \"\")\n\n2. 在数字员工的配置中挂载变量并发布。\n\n![数字员工配置中已发布的环境变量绑定](/help/assets/23-zh-CN.png \"\")\n\n3. 在运行时中创建 Qoder CLI 执行器。\n\n这样这个数字员工就可以正常启动Qoder CLI了。\n",
     "sections": [
       {
         "id": "qca-architecture",
@@ -168,6 +193,22 @@
         "title": "2.2 VPC版本（QCA国内版本已支持，国际版暂定）",
         "level": 3,
         "navTitle": "2.2 VPC 版本"
+      },
+      {
+        "id": "prerequisites",
+        "title": "2.2.1 前置准备",
+        "level": 4
+      },
+      {
+        "id": "endpoint",
+        "title": "2.2.2 配置终端节点",
+        "level": 4
+      },
+      {
+        "id": "sandbox",
+        "title": "2.2.3 沙箱验证内网",
+        "navTitle": "2.2.3 沙箱内网验证",
+        "level": 4
       },
       {
         "id": "qca-aw",

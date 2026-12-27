@@ -6,15 +6,14 @@ import { createMemoryRouter, RouterProvider, MemoryRouter } from 'react-router-d
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { HelpCenterPage } from './HelpCenterPage';
+import type { HelpChapter } from './helpContent';
 import { i18n } from '@/shared/i18n';
 import { LanguageSwitch } from '@/shared/i18n/LanguageSwitch';
 import { HelpCenterLink } from '@/shared/ui/HelpCenterLink';
 import { AppearanceProvider, AppearanceSwitch } from '@/shared/theme/AppearanceProvider';
 import { APPEARANCE_KEY } from '@/shared/theme/appearance';
 
-const chapters = JSON.parse(readFileSync(resolve(process.cwd(), 'public/help/content.json'), 'utf8')) as {
-  id: string; title: string; markdown: string; sections: { id: string; title: string; navTitle?: string; level?: 2 | 3 }[];
-}[];
+const chapters = JSON.parse(readFileSync(resolve(process.cwd(), 'public/help/content.json'), 'utf8')) as HelpChapter[];
 
 const englishChapters: typeof chapters = JSON.parse(readFileSync(resolve(process.cwd(), 'public/help/content.en-US.json'), 'utf8'));
 const assetDirectory = resolve(process.cwd(), 'public/help/assets');
@@ -26,9 +25,12 @@ function imagePaths(chapter: typeof chapters[number]) {
 }
 
 function expectArticleContent(article: HTMLElement, chapter: typeof chapters[number], locale: 'zh-CN' | 'en-US') {
-  const headings = [...article.querySelectorAll('h2, h3[id]')];
+  const headings = [...article.querySelectorAll('h2, h3, h4')];
   expect(headings.map(el => [el.id, el.textContent, Number(el.tagName.slice(1))]))
     .toEqual(chapter.sections.map(section => [section.id, section.title, section.level ?? 2]));
+  const links = document.querySelectorAll<HTMLAnchorElement>('.help-outline a');
+  expect(Array.from(links, link => [link.hash.slice(1), link.textContent, link.title, link.dataset.level]))
+    .toEqual(chapter.sections.map(s => [s.id, s.navTitle ?? s.title, s.title, String(s.level ?? 2)]));
   const images = [...article.querySelectorAll('img')];
   const sources = imagePaths(chapter).map(path => path.replace(/\.png$/, '-light.png'));
   expect(images.map(img => img.getAttribute('src'))).toEqual(sources);
@@ -51,6 +53,9 @@ function expectArticleContent(article: HTMLElement, chapter: typeof chapters[num
   }
   if (chapter.id === 'qca') {
     expect(sources).toContain(`/help/assets/qca-architecture-${locale}-light.png`);
+    const softwareIntro = within(article).getByText(/QCA 启动的 Agent 默认安装的软件|Software preinstalled on agents launched by QCA/);
+    expect(softwareIntro.tagName).toBe('STRONG');
+    expect(softwareIntro.parentElement?.tagName).toBe('P');
     expect(within(article).getByRole('cell', { name: 'JDK 21 (Temurin)' })).toBeInTheDocument();
     expect(blocks).toHaveLength(2);
     expect(blocks[0]).toHaveTextContent('10.0.1.8');

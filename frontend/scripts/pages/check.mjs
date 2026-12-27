@@ -184,6 +184,9 @@ export function checkPages(siteDir, aliases, release) {
       const headings = Array.from(article.querySelectorAll('h2, h3, h4'), h => [h.tagName, h.id]);
       const outline = hrefs(page, '.outline nav a[href^="#"]');
       assert.deepEqual(outline, headings.map(([, id]) => '#' + id), `${file}: outline order`);
+      if (file === prefix + 'qca.html') {
+        assert(article.querySelector('p#software > strong')?.textContent.includes('QCA'), `${file}: missing software introduction`);
+      }
       if (!headings.length) assert(!page.querySelector('.outline'), `${file}: empty outline`);
       const images = Array.from(article.querySelectorAll('img[data-dark]'), img =>
         basename(img.dataset.dark).replace(/-(?:zh-CN|en-US)-dark\.png$/, ''));
