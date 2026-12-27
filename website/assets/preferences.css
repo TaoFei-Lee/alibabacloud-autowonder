@@ -1,0 +1,36 @@
+.preferences {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.locale, .theme:not([hidden]) {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  color: var(--text);
+  cursor: pointer;
+}
+.locale { position: relative; padding-left: 24px }
+.locale::before { content: ""; height: 20px; border-left: 1px solid var(--line); position: absolute; left: 0 }
+.theme { width: 40px; border-radius: 50%; padding: 0; background: transparent; border: 0 }
+.theme svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.theme:hover, .locale:hover { color: var(--blue); text-decoration: none }
+.theme:hover { background: var(--pale) }
+:root:not([data-theme="dark"]) .sun, [data-theme="dark"] .moon { display: none }
+@media (max-width: 760px) {
+  .preferences { gap: 4px; font-size: 13px }
+  .locale { padding-left: 14px }
+}
+@media (max-width: 560px) {
+  .locale::before { display: none }
+  .locale { padding: 0; min-width: 40px }
+  .bar .theme { margin-right: -8px }
+}
+@media (max-width: 420px) {
+  .preferences { gap: 0 }
+  .locale span { display: none }
+}

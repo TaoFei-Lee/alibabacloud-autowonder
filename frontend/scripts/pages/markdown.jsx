@@ -12,7 +12,7 @@ const subheadings = {
   'qca-vpc': ['prerequisites', 'endpoint', 'sandbox'],
 }
 
-export function renderChapter(chapter, { locale, prefix, help, downloads, publishAsset }) {
+export function renderChapter(chapter, { locale, prefix, home, help, downloads, publishAsset }) {
   const { id, title, markdown, sections } = chapter
   const components = {
     img({ src, alt }) {
@@ -27,6 +27,9 @@ export function renderChapter(chapter, { locale, prefix, help, downloads, publis
       </a>
     },
     a({ href, children, title }) {
+      if (href === 'https://aliyun.github.io/alibabacloud-autowonder/') {
+        return <a href={home} title={title}>{children}</a>
+      }
       if (href.startsWith('/help/assets/')) {
         const asset = publishAsset(href)
         const link = prefix + 'assets/' + asset.name

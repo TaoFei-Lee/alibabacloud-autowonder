@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 // Resolve links under a project prefix, just as on GitHub Pages.
 const root = new URL('https://example.org/project/');
 const references = [
-  ['a[href], a[download], link[rel~="stylesheet"], link[rel~="alternate"]', 'href'],
+  ['a[href], a[download], use[href], link[rel~="stylesheet"], link[rel~="alternate"]', 'href'],
   ['script[src], img[src]', 'src'],
   ['img[data-dark]', 'data-dark'],
 ];
@@ -16,16 +16,78 @@ function localPath(url) {
   return path === '' || path.endsWith('/') ? path + 'index.html' : path;
 }
 
+function checkHome(page, docs, otherHome) {
+  const file = localPath(new URL(page.URL));
+  const english = file === 'en/index.html';
+  assert.equal(page.documentElement.lang, english ? 'en-US' : 'zh-CN', file);
+  assert(!page.documentElement.outerHTML.includes('{{'), `${file}: unresolved template field`);
+  for (const control of ['.locale', 'button.theme']) {
+    assert.equal(page.querySelectorAll(control).length, 1, `${file}: ${control}`);
+    assert(page.querySelector('.site-header .nav-end ' + control), `${file}: misplaced ${control}`);
+  }
+  for (const selector of ['a.locale', 'link[rel="alternate"]']) {
+    const link = page.querySelector(selector);
+    assert.equal(link?.hreflang, otherHome.documentElement.lang, `${file}: ${selector}`);
+    assert.equal(localPath(new URL(link.href)), localPath(new URL(otherHome.URL)), `${file}: ${selector}`);
+  }
+  const links = Array.from(page.querySelectorAll('a[href]')).filter(a => a.href.startsWith(root.href + 'docs/'));
+  assert(links.length, `${file}: missing docs link`);
+  for (const link of links) assert.equal(link.href, new URL(docs, root).href, `${file}: ${link.href}`);
+
+  if (english) {
+    const html = page.documentElement.cloneNode(true);
+    html.querySelectorAll('style, script, .locale').forEach(el => el.remove());
+    const check = value => {
+      const leftover = value.match(/.{0,20}\p{Script=Han}.{0,20}/u);
+      assert(!leftover, `${file}: untranslated text "${leftover?.[0]}"`);
+    };
+    check(html.textContent);
+    for (const el of html.querySelectorAll('*')) {
+      for (const attr of el.attributes) {
+        if (/^(?:title|alt|placeholder|content|value|aria-.+|data-.+)$/.test(attr.name)) check(attr.value);
+      }
+    }
+  }
+  const star = page.querySelector('[data-star-updated]');
+  assert(star && /^\d+$/.test(star.dataset.starUpdated), `${file}: missing star snapshot`);
+  const commands = Array.from(page.querySelectorAll('[data-copy-target]'), button => {
+    const id = button.dataset.copyTarget;
+    const code = page.getElementById(id)?.cloneNode(true);
+    assert(code, `${file}: missing copy target #${id}`);
+    // Only the natural-language argument to a Qoder skill is translated.
+    const args = code.querySelectorAll('.command-argument');
+    for (const arg of args) {
+      assert(arg.textContent.trim(), `${file}: empty argument in #${id}`);
+      arg.remove();
+    }
+    assert(code.textContent.trim(), `${file}: empty command #${id}`);
+    return [id, code.textContent.trim(), args.length];
+  });
+  const videos = Array.from(page.querySelectorAll('#video-open, #video-library a[href]'), a => a.href);
+  assert(commands.length && videos.length, `${file}: missing copy commands or videos`);
+  const sections = Array.from(page.querySelectorAll('section[id]'), el => el.id);
+  return { sections, videos, commands, docsLinks: links.length, stars: [star.dataset.starUpdated, star.textContent] };
+}
+
 export function checkPages(siteDir, aliases) {
   const files = readdirSync(join(siteDir, 'docs'), { recursive: true })
     .filter(name => name.endsWith('.html')).map(name => 'docs/' + name.replaceAll(sep, '/')).sort();
-  const pages = new Map(['index.html', ...files].map(file => {
+  const pages = new Map(['index.html', 'en/index.html', ...files].map(file => {
     const html = readFileSync(join(siteDir, file), 'utf8');
     return [file, new JSDOM(html, { url: new URL(file, root).href }).window.document];
   }));
 
-  for (const file of files) {
-    const page = pages.get(file);
+  for (const [file, page] of pages) {
+    if (file.startsWith('docs/')) {
+      const home = new URL(file.startsWith('docs/en/') ? 'en/' : './', root);
+      assert.equal(page.querySelector('.bar .site')?.href, home.href, `${file}: home language`);
+      for (const link of page.querySelectorAll('article a[href]')) {
+        assert.notEqual(link.href, 'https://aliyun.github.io/alibabacloud-autowonder/', `${file}: absolute home link`);
+        if ([root.href, new URL('en/', root).href].includes(link.href)) {
+          assert.equal(link.href, home.href, `${file}: article home language`);
+        }
+      }
+    }
     const ids = new Set();
     for (const { id } of page.querySelectorAll('[id]')) {
       assert(!ids.has(id), `${file}: duplicate id #${id}`);
@@ -35,6 +97,7 @@ export function checkPages(siteDir, aliases) {
       for (const el of page.querySelectorAll(selector)) {
         const raw = el.getAttribute(attribute)?.trim();
         if (!raw && el.closest('dialog')) continue;
+        if (el.localName === 'img' && raw?.startsWith('data:image/')) continue;
         const context = `${file}: ${attribute}="${raw}"`;
         assert(raw, context);
         if (/^(?:https?:)?\/\/|^(?:mailto|tel):/i.test(raw)) continue;
@@ -56,6 +119,10 @@ export function checkPages(siteDir, aliases) {
     }
   }
 
+  const zh = pages.get('index.html');
+  const en = pages.get('en/index.html');
+  assert.deepEqual(checkHome(zh, 'docs/', en), checkHome(en, 'docs/en/', zh), 'Home pages must match');
+
   function chapters(prefix) {
     const index = pages.get(prefix + 'index.html');
     assert(index, `Missing ${prefix}index.html`);
@@ -69,6 +136,8 @@ export function checkPages(siteDir, aliases) {
     for (const href of navigation) {
       const file = resolveLink(href);
       const page = pages.get(file);
+      const home = prefix === 'docs/en/' ? en : zh;
+      assert.equal(localPath(new URL(page.querySelector('a.site').href)), localPath(new URL(home.URL)), `${file}: home`);
       assert.deepEqual(hrefs(page, '.chapters nav a'), navigation, `${file}: chapter navigation order`);
       assert.deepEqual(hrefs(page, '.chapters a[aria-current="page"]'), [href], `${file}: current chapter`);
     }

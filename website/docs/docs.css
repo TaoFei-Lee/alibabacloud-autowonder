@@ -63,13 +63,6 @@ header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--li
 [data-theme="dark"] .bar img { filter: brightness(2.7) }
 .home { margin-left: 20px; border-left: 1px solid var(--line); padding-left: 20px; font-weight: 600; color: var(--ink); line-height: 22px; font-size: 17px }
 .bar nav { gap: 26px; margin-left: auto }
-.locale, .theme:not([hidden]) { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 40px }
-.locale { position: relative; padding-left: 24px }
-.locale::before { content: ""; height: 20px; border-left: 1px solid var(--line); position: absolute; left: 0 }
-.theme { width: 40px; margin-left: -14px; border-radius: 50% }
-.theme:hover, .locale:hover { color: var(--blue); text-decoration: none }
-.theme:hover { background: var(--pale) }
-:root:not([data-theme="dark"]) .sun, [data-theme="dark"] .moon { display: none }
 footer { border-top: 1px solid var(--line); color: var(--muted); padding: 26px 0; font-size: 14px; gap: 24px }
 footer a:last-child { margin-left: auto }
 
@@ -270,8 +263,6 @@ body:has(dialog[open]) { overflow: hidden }
   .home { margin-left: 10px; padding-left: 10px; font-size: 15px }
   .bar nav, footer { gap: 12px; font-size: 13px }
   .bar .site { display: none }
-  .locale { padding-left: 14px }
-  .theme { margin-left: -8px }
   .intro { padding: 24px 18px; background-size: 145px auto, auto; background-position: right top -10px, center; margin-bottom: 24px }
   .intro h1 { font-size: clamp(24px, 5vw, 32px) }
   .intro form:not([hidden]) { width: 100%; padding-left: 12px; gap: 8px }
@@ -290,16 +281,13 @@ body:has(dialog[open]) { overflow: hidden }
   .intro { background: var(--hero); border-radius: 10px; padding: 22px 14px }
   .intro form:not([hidden]) { padding-left: 9px; gap: 6px }
   .intro button { padding-inline: 10px }
-  .bar .github, footer a:first-child, .locale::before { display: none }
-  .locale { padding: 0; min-width: 40px }
+  .bar .github, footer a:first-child { display: none }
   .bar nav { gap: 8px }
-  .theme { margin-right: -8px }
   .intro input { font-size: 16px }
   footer { flex-wrap: wrap }
   .intro nav span { display: none }
 }
 @media (max-width: 420px) {
-  .locale span { display: none }
   .bar img { width: 92px }
   .home { font-size: 14px }
 }

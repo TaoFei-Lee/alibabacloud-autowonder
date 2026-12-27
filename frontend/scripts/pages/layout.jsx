@@ -132,11 +132,21 @@ function Reader({ articles, article, help }) {
   </main>
 }
 
-export function Page(props) {
-  const { article, articles, help: { portal: t }, locale, other, prefix } = props
-  const home = prefix + '../'
-  const alternate = prefix + (other.dir ? other.dir + '/' : '') + (article?.file ?? '')
+export function Preferences({ t, alternate, other }) {
   const language = other.help.portal.language
+  return <div className="preferences">
+    <a className="locale" href={alternate} hrefLang={other.locale} lang={other.locale}
+      title={language} aria-label={language}><AwStrokeIcon name="globe" size={16} /><span>{language}</span></a>
+    <button className="theme" hidden data-light={t.toLight} data-dark={t.toDark}>
+      <Icon name="sun" /><Icon name="moon" />
+    </button>
+  </div>
+}
+
+export function Page(props) {
+  const { article, articles, help: { portal: t }, locale, other, prefix, home } = props
+  const root = prefix + '../'
+  const alternate = prefix + (other.dir ? other.dir + '/' : '') + (article?.file ?? '')
   const description = article
     ? article.outline.map(h => h.title).join(' · ') || article.search[1]?.title
     : articles.map(a => a.label).join(' · ')
@@ -150,6 +160,7 @@ export function Page(props) {
       <link rel="icon" href="data:," />
       <script src={prefix + 'preferences.js'} />
       <link rel="stylesheet" href={prefix + 'docs.css'} />
+      <link rel="stylesheet" href={root + 'assets/preferences.css'} />
       <script src={prefix + 'navigation.js'} defer />
       <script src={prefix + (article ? 'article.js' : 'search.js')} defer />
     </head>
@@ -157,16 +168,12 @@ export function Page(props) {
       <a className="skip" href="#main">{t.skip}</a>
       <header>
         <div className="wrap bar">
-          <a href={home} aria-label={'AutoWonder ' + t.home}><img src={home + 'assets/autowonder.svg'} alt="AutoWonder" width="126" height="40" /></a>
+          <a href={home} aria-label={'AutoWonder ' + t.home}><img src={root + 'assets/autowonder.svg'} alt="AutoWonder" width="126" height="40" /></a>
           <a className="home" href="./" aria-current={article ? undefined : 'page'}>{t.name}</a>
           <nav aria-label={t.navigation}>
             <a className="site" href={home}>{t.home}</a>
             <a className="github" href={repo}>GitHub ↗</a>
-            <a className="locale" href={alternate} hrefLang={other.locale} lang={other.locale}
-              title={language} aria-label={language}><AwStrokeIcon name="globe" size={16} /><span>{language}</span></a>
-            <button className="theme" hidden data-light={t.toLight} data-dark={t.toDark}>
-              <Icon name="sun" /><Icon name="moon" />
-            </button>
+            <Preferences t={t} alternate={alternate} other={other} />
           </nav>
         </div>
       </header>

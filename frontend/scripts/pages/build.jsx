@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { assembleHelpChapters, helpGroupStarts } from '../../src/features/help/helpContent'
 import { renderChapter } from './markdown'
-import { Page } from './layout'
+import { Page, Preferences } from './layout'
 import { checkPages } from './check.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -49,7 +49,27 @@ function load(locale) {
   const help = json(join(root, 'frontend/src/shared/i18n/locales', locale, 'help.json'))
   const content = json(join(source, en ? 'content.en-US.json' : 'content.json'))
   const chapters = assembleHelpChapters(content, help.runtimeHooks)
-  return { locale, help, chapters, prefix: en ? '../' : '', dir: en ? 'en' : '' }
+  return { locale, help, chapters, prefix: en ? '../' : '', dir: en ? 'en' : '', home: en ? '../../en/' : '../' }
+}
+
+const homeTemplate = readFileSync(join(website, 'index.html'), 'utf8')
+
+function renderHome({ locale, prefix, dir, other, help }) {
+  const alternate = prefix + (other.dir ? other.dir + '/' : '')
+  const copy = json(join(root, 'frontend/src/shared/i18n/locales', locale, 'portal.json'))
+  const fields = {
+    ...copy, locale, alternate, otherLocale: other.locale, base: prefix || './',
+    docs: dir ? '../docs/en/' : './docs/',
+  }
+  // Only the shared controls provide markup. Escape every localized value, including attributes.
+  return homeTemplate.replace(/\{\{([\w.]+)\}\}/g, (_, key) => {
+    if (key === 'controls') {
+      return renderToStaticMarkup(<Preferences t={help.portal} alternate={alternate} other={other} />)
+    }
+    const value = key.split('.').reduce((object, field) => object?.[field], fields)
+    assert.ok(typeof value === 'string' && value.trim(), locale + ': missing portal field ' + key)
+    return renderToStaticMarkup(<>{value}</>)
+  })
 }
 
 const languages = [load('zh-CN'), load('en-US')]
@@ -59,12 +79,12 @@ assert.deepEqual(...languages.map(l => Object.keys(l.help.portal).sort()), 'Miss
 
 rmSync(site, { recursive: true, force: true })
 mkdirSync(join(docs, 'assets'), { recursive: true })
-for (const file of ['index.html', 'assets', 'docs/assets/manual.svg', 'docs/docs.css', 'docs/preferences.js', 'docs/navigation.js', 'docs/article.js', 'docs/search.js']) {
+for (const file of ['assets', 'docs/assets/manual.svg', 'docs/docs.css', 'docs/preferences.js', 'docs/navigation.js', 'docs/article.js', 'docs/search.js']) {
   cpSync(join(website, file), join(site, file), { recursive: true })
 }
 
 for (const language of languages) {
-  const { locale, prefix, dir, help, chapters } = language
+  const { dir, help, chapters } = language
   const other = languages.find(l => l !== language)
   const out = join(docs, dir)
   mkdirSync(out, { recursive: true })
@@ -76,10 +96,12 @@ for (const language of languages) {
     return {
       id: chapter.id, title: chapter.title, label: help.chapterLabels[chapter.id] ?? chapter.title,
       group: groups[chapter.id], file: chapter.id + '.html',
-      ...renderChapter(chapter, { locale, prefix, help, downloads, publishAsset }),
+      ...renderChapter(chapter, { ...language, downloads, publishAsset }),
     }
   })
   const pages = { ...language, other, articles, downloads: [...downloads.values()] }
+  mkdirSync(join(site, dir), { recursive: true })
+  writeFileSync(join(site, dir, 'index.html'), renderHome(pages))
   for (const article of [null, ...articles]) {
     const html = renderToStaticMarkup(<Page {...pages} article={article} />)
     writeFileSync(join(out, article?.file ?? 'index.html'), '<!doctype html>\n' + html + '\n')
@@ -87,4 +109,4 @@ for (const language of languages) {
   writeFileSync(join(out, 'search.json'), JSON.stringify(articles.flatMap(a => a.search)))
 }
 checkPages(site, aliases)
-console.log('Generated bilingual documentation in target/pages-site with', languages[0].chapters.length, 'chapters and', assets.size, 'shared assets.')
+console.log('Generated bilingual portal in target/pages-site with', languages[0].chapters.length, 'chapters and', assets.size, 'shared help assets.')

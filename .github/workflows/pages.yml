@@ -7,6 +7,7 @@ on:
       - website/**
       - frontend/public/help/**
       - frontend/src/shared/i18n/locales/*/help.json
+      - frontend/src/shared/i18n/locales/*/portal.json
       - frontend/src/features/help/helpContent.ts
       - frontend/src/shared/ui/AwStrokeIcon.tsx
       - frontend/scripts/pages/**

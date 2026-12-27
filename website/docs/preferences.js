@@ -26,8 +26,9 @@
 
   let theme = preference('theme')
   function applyTheme() {
-    const mode = theme || (system.matches ? 'dark' : 'light')
+    const mode = theme === 'light' || theme === 'dark' ? theme : (system.matches ? 'dark' : 'light')
     root.dataset.theme = mode
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#101826' : '#ffffff')
     const button = document.querySelector('.theme')
     if (!button) return
     const target = mode === 'dark' ? 'light' : 'dark'
