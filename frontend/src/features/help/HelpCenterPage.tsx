@@ -272,8 +272,9 @@ export function HelpCenterPage() {
               pre: CodeBlock,
               img: ({ node: _node, src, ...props }) => <img {...props} src={src?.replace(/^(\/help\/assets\/\d{2}-(?:zh-CN|en-US))\.png$/, `$1-${appearance}.png`)} />,
               a: ({ node: _node, href, children, ...props }) => {
-                if (href === '/help/assets/auto-wonder.zip') {
-                  return <Button className="help-download" href={href} download="auto-wonder.zip" icon={<AwStrokeIcon name="dl" />}>{t('download')} {children}</Button>;
+                const archive = href?.match(/^\/help\/assets\/([\w-]+\.zip)$/)?.[1];
+                if (archive) {
+                  return <Button className="help-download" href={href} download={archive} icon={<AwStrokeIcon name="dl" />}>{t('download')} {children}</Button>;
                 }
                 const external = /^(?:https?:)?\/\//i.test(href || '') || /^(?:mailto|tel):/i.test(href || '');
                 return <a {...props} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{children}</a>;

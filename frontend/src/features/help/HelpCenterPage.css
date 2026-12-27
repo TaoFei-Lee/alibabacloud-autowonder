@@ -13,7 +13,7 @@
 .help-chapters { padding: 30px 16px; border-right: 1px solid var(--help-border); display: flex; flex-direction: column; min-height: 0; }
 .help-nav-title { padding: 0 16px 24px; font-size: calc(18px + var(--aw-font-boost)); font-weight: 600; }
 .help-chapter-links { display: flex; flex-direction: column; gap: 6px; }
-.help-chapter-links a { position: relative; padding: 12px 22px; border-radius: var(--help-radius); color: var(--help-text); font-size: calc(15px + var(--aw-font-boost)); line-height: calc(24px + var(--aw-line-boost)); }
+.help-chapter-links a { position: relative; padding: 12px 12px 12px 22px; border-radius: var(--help-radius); color: var(--help-text); font-size: calc(15px + var(--aw-font-boost)); line-height: calc(24px + var(--aw-line-boost)); text-wrap: balance; }
 .help-chapter-links a:hover { background: var(--help-fill); }
 .help-chapter-links a[aria-current] { color: var(--help-primary); background: var(--help-selected); font-weight: 500; }
 .help-chapter-links a[aria-current]::before { position: absolute; content: ''; left: 8px; top: 50%; width: 6px; height: 6px; transform: translateY(-50%); border-radius: 50%; background: var(--help-primary); }
@@ -68,7 +68,8 @@
 /* Keep the compact account menu beside the wider token controls. */
 .help-image-pair { display: grid; grid-template-columns: 1fr 2fr; align-items: center; gap: 16px; margin: 24px 0; }
 .help-image-pair img { width: 100%; height: auto; margin: 0; box-sizing: border-box; }
-.help-markdown .help-download { color: var(--help-primary); border-color: var(--help-primary); background: var(--help-selected); }
+.help-markdown .help-download { color: var(--help-primary); border-color: var(--help-primary); background: var(--help-selected); max-width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.help-code code:is(.language-text, .language-markdown) { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .help-image-row { display: grid; align-items: center; gap: 16px; margin: 24px auto; }
 /* Ratios follow the complete feature captures rather than the old clipped images. */

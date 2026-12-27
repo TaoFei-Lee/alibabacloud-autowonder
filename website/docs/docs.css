@@ -101,7 +101,7 @@ li { margin: 8px 0 }
 li::marker { color: var(--blue) }
 strong { color: var(--ink); font-weight: 600 }
 .zoom { cursor: zoom-in; display: block; margin: 22px 0 }
-.zoom img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px }
+.zoom img { display: block; max-width: 100%; height: auto; margin: auto; border: 1px solid var(--line); border-radius: 8px }
 .zoom:hover img { border-color: var(--blue) }
 article .download { background: var(--pale); border: 1px solid var(--line); padding: 14px 20px; border-radius: 8px }
 .table-scroll { overflow: auto; margin: 16px 0 }

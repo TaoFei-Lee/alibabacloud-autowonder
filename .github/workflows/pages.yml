@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - website/**
+      - frontend/public/help/assets/**
       - .github/workflows/pages.yml
   workflow_dispatch:
   watch:

@@ -66,15 +66,15 @@
     <h3 id="default-template">默认模板（推荐）</h3>
     <p>采用系统默认的软件研发流水线模板进行初始化，模板中包含代码仓库、构建与测试方法、测试环境数据库信息、部署流程打通信息，按需提供后即可完成第一版的流水线搭建，就可以开始交付需求了。</p>
     <p><strong>新创建的工作空间：</strong>有默认的空间初始化引导流程，不要跳过引导流程，根据引导流程提供项目的信息后完成新空间初始化，初始化后包含：小队、数字人、SDLC、代码仓库、执行器、默认Skill、可一键启停的执行器脚本，完成初始化后在工单模块可以创建第一个工单（需求、缺陷、任务）进行交付了。</p>
-    <p><strong>已存在的工作空间：</strong>在平台Chief聊天机器人（顶部导航中的聊天机器人窗口）中点击初始化工作空间开始根据引导流程完成配置，如果平台Chief聊天机器人不可用，按照提示启动Chief的执行器即可。</p>
-    <a class="zoom" href="assets/guide-initialize.png" aria-label="放大查看在 Chief of Staff 的常用任务中选择“初始化工作空间”"><img src="assets/guide-initialize.png" width="3024" height="1730" alt="在 Chief of Staff 的常用任务中选择“初始化工作空间”"></a>
+    <p><strong>已存在的工作空间：</strong>在Chief of Staff 聊天窗口中点击初始化工作空间开始根据引导流程完成配置，如果平台Chief聊天机器人不可用，按照提示启动Chief的执行器即可。</p>
+    <a class="zoom" href="assets/guide-initialize.png" aria-label="放大查看在 Chief of Staff 的常用场景中选择初始化工作空间"><img src="assets/guide-initialize.png" width="660" height="930" alt="在 Chief of Staff 的常用场景中选择初始化工作空间"></a>
 
     <h3 id="custom">自定义方式</h3>
     <p>配置流水线更灵活，适合输入项目情况，让Agent来完成流水线配置的场景。</p>
     <p>AutoWonder将流水线配置方法放到了一个Skill中，请点击“MCP + SKILL”入口，下载Skill并安装到个人本地的Agent，然后点击新建令牌创建个人MCP，将这个MCP安装到本地Agent后在Agent中使用MCP + AutoWonder配置Skill配置流水线，参考提示词：</p>
     <pre><code>/autowonder-configuration-guide 使用AutoWonder MCP开始流水线配置</code></pre>
-    <a class="zoom" href="assets/guide-skill.png" aria-label="放大查看从顶部 MCP+SKILL 进入平台使用指南，下载配置 Skill"><img src="assets/guide-skill.png" width="3024" height="1734" alt="从顶部 MCP+SKILL 进入平台使用指南，下载配置 Skill" loading="lazy"></a>
-<a class="zoom" href="assets/guide-mcp.png" aria-label="放大查看在 MCP 令牌页点击“新建令牌”"><img src="assets/guide-mcp.png" width="3018" height="1728" alt="在 MCP 令牌页点击“新建令牌”" loading="lazy"></a>
+    <a class="zoom" href="assets/guide-skill.png" aria-label="放大查看在 MCP 令牌页下载平台使用指南 Skill"><img src="assets/guide-skill.png" width="1521" height="561" alt="在 MCP 令牌页下载平台使用指南 Skill" loading="lazy"></a>
+<a class="zoom" href="assets/guide-mcp.png" aria-label="放大查看在个人设置的 MCP 令牌页新建令牌"><img src="assets/guide-mcp.png" width="971" height="365" alt="在个人设置的 MCP 令牌页新建令牌" loading="lazy"></a>
     <p>对于新用户，我们建议先使用官方默认的适合软件研发的初始化流水线，然后基于初始化的流水线进行迭代升级，比如添加E2E测试能力。</p>
 
     <h2 id="pipeline">流水线配置与维护</h2>
@@ -83,7 +83,7 @@
     <h3 id="squad">小队</h3>
     <p>每一个流水线就是一个小队，做完全不同的事情的时候就需要新建一个小队，比如软件需求交付与BugFix、安全漏洞自动分析与解决、小需求快速解决都适合作为独立的一个小队创建，对应不同的流水线。</p>
     <p>一个小队中可以包含N个数字人，一个小队中的多个数字人之间是可以相互之间感知到并进行交接的，比如全栈开发完成后可以自动转交给代码评审数字人，小队本身是一个流水线的容器。</p>
-    <a class="zoom" href="assets/guide-squad.png" aria-label="放大查看在空间设置中查看和管理小队"><img src="assets/guide-squad.png" width="3022" height="1674" alt="在空间设置中查看和管理小队" loading="lazy"></a>
+    <a class="zoom" href="assets/guide-squad.png" aria-label="放大查看空间设置中的小队列表和新建入口"><img src="assets/guide-squad.png" width="1752" height="564" alt="空间设置中的小队列表和新建入口" loading="lazy"></a>
 
     <h3 id="agents">数字人</h3>
     <p>数字人就是负责做具体事情的一个Agent，比如全栈开发、代码评审、测试、部署。需要做不同事情的Agent的时候就创建独立的数字人，通常不会再将全栈开发分为前端开发和后端开发，更多的是采用全栈开发，不过技术上是支持拆分的。</p>
@@ -266,7 +266,7 @@
     <p>SDLC封装为了一个Skill，本地Agent连接AutoWonder MCP后，输入提示词，将这个SDLC初始化到一个新空间参考：</p>
     <pre><code>使用AutoWonder MCP创建一个新工作空间，命名为AutoWonder官方流水线，然后使用本地的initialize-autowonder-harness skill将skill中的流水线配置初始化到这个新空间。</code></pre>
     <a class="download" download href="assets/initialize-autowonder-harness.zip">
-      <span>initialize-autowonder-harness.zip<small>ZIP · 25 KB</small></span>
+      <span>initialize-autowonder-harness.zip<small>ZIP · 24 KB</small></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
     </a>
 
@@ -277,11 +277,11 @@
       <li><strong>需求澄清：</strong>这一步至关重要，推荐的最佳实践是需求<strong>无澄清不启动交付</strong>，且需求澄清要使用工单详情页的原型设计、需求澄清入口，而不是在工单评论区中@对应的数字人做需求澄清（因为要多轮交互确认方案）。需求澄清的方法、规范产出物由需求澄清数字人的Agent.md中的定义决定。需求澄清数字人不要绑定SDLC，具体定义参考官方模板或AutoWonder流水线中的定义，然后结合实际项目情况进行调整。需求澄清完成后，在工单附件中应该包含spec.md、plan.md、原型设计内容，名字是否叫做spec.md和plan.md不影响，这个是由需求澄清数字人的Agent.md定义的。</li>
       <li><strong>启动工单：</strong>选择小队和第一步工作的数字人，比如说常见的第一个工作的数字人是全栈开发。在数字人配置模块支持给数字人打标签，打标签后再启动工单或进行原型设计的时候会自动选中有标签的数字人。</li>
     </ol>
-    <a class="zoom" href="assets/guide-tags.png" aria-label="放大查看为数字人选择需求澄清或原型设计标签"><img src="assets/guide-tags.png" width="2438" height="510" alt="为数字人选择需求澄清或原型设计标签" loading="lazy"></a>
+    <a class="zoom" href="assets/guide-tags.png" aria-label="放大查看数字员工列表中的需求澄清和原型设计系统标签"><img src="assets/guide-tags.png" width="600" height="258" alt="数字员工列表中的需求澄清和原型设计系统标签" loading="lazy"></a>
     <ol start="5">
-      <li><strong>过程参与：</strong>工单执行过程中，如果遇到问题或需要临时引导数字人，有2个入口：<br>1. 在工单评论过程中直接@对应数字人沟通即可；<br>2. 在工单详情页右侧点击“查看执行”，在下方的输入框中可跟任意数字人沟通引导。<br>流水线调整稳定后，正常情况下很少使用，因为这种模式下大家不会盯屏。同时，在工单的评论区功能中也支持@真人，会给真人发站内信。如果被@的人在个人中心配置了IM工号，IM还会收到通知。</li>
+      <li><strong>过程参与：</strong>工单执行过程中，如果遇到问题或需要临时引导数字人，有2个入口：<br>1. 在工单评论过程中直接@对应数字人沟通即可；<br>2. 在工单详情页右侧的「交付进度跟踪」中展开对应步骤的「执行记录」。支持“查看执行”的版本还可在执行页面下方的输入框中引导数字人。<br>流水线调整稳定后，正常情况下很少使用，因为这种模式下大家不会盯屏。同时，在工单的评论区功能中也支持@真人，会给真人发站内信。如果被@的人在个人中心配置了IM工号，IM还会收到通知。</li>
     </ol>
-    <a class="zoom" href="assets/guide-execution.png" aria-label="放大查看在工单详情右侧点击“查看执行”"><img src="assets/guide-execution.png" width="2672" height="1108" alt="在工单详情右侧点击“查看执行”" loading="lazy"></a>
+    <a class="zoom" href="assets/guide-execution.png" aria-label="放大查看工单详情右侧的交付进度跟踪和执行记录"><img src="assets/guide-execution.png" width="542" height="540" alt="工单详情右侧的交付进度跟踪和执行记录" loading="lazy"></a>
 
     <h2 id="troubleshooting">日常问题排查</h2>
     <ul>

@@ -17,6 +17,55 @@ const chapters = JSON.parse(readFileSync(resolve(process.cwd(), 'public/help/con
 }[];
 
 const englishChapters: typeof chapters = JSON.parse(readFileSync(resolve(process.cwd(), 'public/help/content.en-US.json'), 'utf8'));
+const assetDirectory = resolve(process.cwd(), 'public/help/assets');
+const screenshotIds = ['02', '14', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'];
+const diagramIds = ['guide-handoff', 'qca-architecture'];
+const guideDownloads = ['AutoWonder-E2E-customer-kit.zip', 'initialize-autowonder-harness.zip'];
+
+function imagePaths(chapter: typeof chapters[number]) {
+  return Array.from(chapter.markdown.matchAll(/!\[[^\]]*\]\(([^\s)]+)/g), match => match[1]);
+}
+
+function expectArticleContent(article: HTMLElement, chapter: typeof chapters[number], locale: 'zh-CN' | 'en-US') {
+  const headings = [...article.querySelectorAll('h2, h3[id]')];
+  expect(headings.map(el => [el.id, el.textContent, Number(el.tagName.slice(1))]))
+    .toEqual(chapter.sections.map(section => [section.id, section.title, section.level ?? 2]));
+  const images = [...article.querySelectorAll('img')];
+  const sources = imagePaths(chapter).map(path => path.replace(/(\/\d{2}-(?:zh-CN|en-US))\.png$/, '$1-light.png'));
+  expect(images.map(img => img.getAttribute('src'))).toEqual(sources);
+  const blocks = article.querySelectorAll('pre code');
+  if (chapter.id === 'user-guide') {
+    expect(sources).toContain(`/help/assets/guide-handoff-${locale}.png`);
+    expect(blocks).toHaveLength(4);
+    expect(blocks[0]).toHaveTextContent('/autowonder-configuration-guide');
+    expect(blocks[1]).toHaveTextContent('PENDING_DECISION');
+    expect(blocks[2]).toHaveTextContent('dev_publish');
+    expect(blocks[3]).toHaveTextContent('initialize-autowonder-harness');
+    expect(article.querySelectorAll('a[download]')).toHaveLength(guideDownloads.length);
+    for (const file of guideDownloads) {
+      const label = locale === 'zh-CN' ? '下载' : 'Download';
+      const link = within(article).getByRole('link', { name: `${label} ${file}` });
+      expect(link).toHaveClass('help-download');
+      expect(link).toHaveAttribute('href', `/help/assets/${file}`);
+      expect(link).toHaveAttribute('download', file);
+    }
+  }
+  if (chapter.id === 'qca') {
+    expect(sources).toContain(`/help/assets/qca-architecture-${locale}.png`);
+    expect(within(article).getByRole('cell', { name: 'JDK 21 (Temurin)' })).toBeInTheDocument();
+    expect(blocks).toHaveLength(2);
+    expect(blocks[0]).toHaveTextContent('10.0.1.8');
+    expect(blocks[1]).toHaveTextContent('--resolve git.corp.example:443:10.0.1.8');
+    expect(article).toHaveTextContent('QODER_PERSONAL_ACCESS_TOKEN');
+  }
+  if (chapter.id === 'prototype-design') {
+    expect(blocks).toHaveLength(2);
+    expect(blocks[0]).toHaveTextContent(/原型设计|Prototype Design/i);
+    expect(blocks[1]).toHaveTextContent(/产品需求文档|product requirements document/i);
+    for (const file of ['SOUL.md', 'AGENT.md', 'spec.md', 'plan.md']) expect(article).toHaveTextContent(file);
+  }
+}
+
 function expectBestPracticeLists(lists: Element[], copyCommand: string) {
   expect(lists.map(list => list.children.length)).toEqual([4, 4, 1, 2, 3]);
   const steps = lists[1].children;
@@ -48,17 +97,32 @@ afterEach(() => {
 
 describe('帮助中心静态文档', () => {
   it('公开截图引用与磁盘文件一致，内部身份和凭证截图均不发布', () => {
-    const retained = ['02', '14'];
+    const expectedFiles: string[] = [];
     for (const [corpus, locale] of [[chapters, 'zh-CN'], [englishChapters, 'en-US']] as const) {
-      const references = corpus.flatMap(chapter => [...chapter.markdown.matchAll(/!\[[^\]]*\]\(\/help\/assets\/([^\s)]+\.png)/g)].map(match => match[1]));
-      expect(references).toEqual(retained.map(id => `${id}-${locale}.png`));
+      // Different chapters may reuse a screenshot. Only screenshots have theme variants.
+      const references = new Set(corpus.flatMap(imagePaths));
+      expect(references).toEqual(new Set([...screenshotIds, ...diagramIds].map(id => `/help/assets/${id}-${locale}.png`)));
+      expectedFiles.push(...screenshotIds.flatMap(id => ['dark', 'light'].map(theme => `${id}-${locale}-${theme}.png`)));
+      expectedFiles.push(...diagramIds.map(id => `${id}-${locale}.png`));
     }
-    const assetDirectory = resolve(process.cwd(), 'public/help/assets');
-    expect(readdirSync(assetDirectory).filter(file => file.endsWith('.png')).sort()).toEqual(retained.flatMap(id => ['en-US', 'zh-CN'].flatMap(locale => ['dark', 'light'].map(theme => `${id}-${locale}-${theme}.png`))).sort());
+    const files = readdirSync(assetDirectory);
+    expect(files.filter(file => file.endsWith('.png')).sort()).toEqual(expectedFiles.sort());
+    for (const file of expectedFiles) {
+      const bytes = readFileSync(resolve(assetDirectory, file));
+      expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+      expect(bytes.readUInt32BE(16)).toBeGreaterThan(200);
+      expect(bytes.readUInt32BE(20)).toBeGreaterThan(100);
+    }
     const content = JSON.stringify([chapters, englishChapters]);
     for (const number of ['01', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '15']) {
       expect(content).not.toContain(`/help/assets/${number}-`);
-      expect(readdirSync(assetDirectory).some(file => file.startsWith(`${number}-`))).toBe(false);
+      expect(files.some(file => file.startsWith(`${number}-`))).toBe(false);
+    }
+  });
+
+  it('两个手册附件都是可下载的本地 ZIP 文件', () => {
+    for (const file of guideDownloads) {
+      expect(readFileSync(resolve(assetDirectory, file)).subarray(0, 4).toString('hex')).toBe('504b0304');
     }
   });
 
@@ -90,14 +154,10 @@ describe('帮助中心静态文档', () => {
     renderHelp(`/help?chapter=${chapter.id}`);
     await screen.findByRole('heading', { level: 1, name: chapter.title });
     const article = document.querySelector('article')!;
-    const headings = within(article).queryAllByRole('heading', { level: 2 });
-    expect(headings.map((heading) => ({ id: heading.id, title: heading.textContent }))).toEqual(chapter.sections.filter(section => section.level !== 3));
     expect(article.querySelector('.help-markdown')!.textContent!.length).toBeGreaterThan(chapter.id === 'project-onboarding' ? 100 : 200);
     expect(screen.queryByText(/版式预览|正文待接入|原始截图待接入/)).not.toBeInTheDocument();
     if (chapter.sections.length === 0) expect(screen.queryByRole('navigation', { name: '本页目录' })).not.toBeInTheDocument();
-    for (const image of Array.from(article.querySelectorAll('img'))) {
-      expect(image.getAttribute('src')).toMatch(/^\/help\/assets\/.*\.png$/);
-    }
+    expectArticleContent(article, chapter, 'zh-CN');
     for (const link of Array.from(article.querySelectorAll('a[href^="http"]'))) {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -338,24 +398,13 @@ describe('help locale lifecycle', () => {
 
 
 describe('complete bilingual help corpus', () => {
-  it('uses a complete, separate screenshot set for each help language and appearance', () => {
-    const imagePaths = (corpus: typeof chapters) => corpus.flatMap(chapter =>
-      [...chapter.markdown.matchAll(/!\[[^\]]*\]\((\/help\/assets\/[^ ]+)/g)].map(match => match[1]));
-    const english = imagePaths(englishChapters);
-    const chinese = imagePaths(chapters);
-    expect(english).toHaveLength(2);
-    expect(chinese).toHaveLength(2);
-    expect(new Set([...english, ...chinese].flatMap(path => ['light', 'dark'].map(appearance => path.replace(/\.png$/, `-${appearance}.png`)))).size).toBe(8);
-    for (const [paths, locale] of [[english, 'en-US'], [chinese, 'zh-CN']] as const) {
-      for (const path of paths) {
-        expect(path).toMatch(new RegExp(`-${locale}\\.png$`));
-        for (const appearance of ['light', 'dark']) {
-          const bytes = readFileSync(resolve(process.cwd(), 'public' + path.replace(/\.png$/, `-${appearance}.png`)));
-          expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
-          expect(bytes.readUInt32BE(16)).toBeGreaterThan(200);
-          expect(bytes.readUInt32BE(20)).toBeGreaterThan(100);
-        }
-      }
+  it('keeps all three guides before the FAQ and pairs images by chapter and locale', () => {
+    for (const corpus of [chapters, englishChapters]) {
+      expect(corpus.slice(-4).map(chapter => chapter.id)).toEqual(['user-guide', 'qca', 'prototype-design', 'faq']);
+    }
+    for (const chapter of chapters) {
+      const translated = englishChapters.find(item => item.id === chapter.id)!;
+      expect(imagePaths(translated)).toEqual(imagePaths(chapter).map(path => path.replace('-zh-CN.png', '-en-US.png')));
     }
   });
 
@@ -410,7 +459,6 @@ describe('complete bilingual help corpus', () => {
     await screen.findByRole('heading', { level: 1, name: chapter.title });
     const original = chapters.find(item => item.id === chapter.id)!;
     const article = document.querySelector('article')!;
-    expect([...article.querySelectorAll('h2[id], h3[id]')].map(el => [el.id, el.textContent, Number(el.tagName.slice(1))])).toEqual(chapter.sections.map(section => [section.id, section.title, section.level ?? 2]));
     expect(chapter.sections.map(section => [section.id, section.level, !!section.navTitle])).toEqual(original.sections.map(section => [section.id, section.level, !!section.navTitle]));
     const sourceCodes = [...chapter.markdown.matchAll(/^```[^\n]*\n([\s\S]*?)^```[ \t]*(?:\n|$)/gm)].map(match => match[1]);
     expect([...article.querySelectorAll('pre code')].map(el => el.textContent)).toEqual(sourceCodes);
@@ -421,8 +469,7 @@ describe('complete bilingual help corpus', () => {
       await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(sourceCodes[index]));
       expect(within(block).getByRole('status')).toHaveTextContent('Code copied');
     }
-    const originalImages = [...chapter.markdown.matchAll(/!\[[^\]]*\]\((\/help\/assets\/[^ ]+)/g)].map(match => match[1]);
-    expect([...article.querySelectorAll('img')].map(img => img.getAttribute('src')).sort()).toEqual(originalImages.map(path => path.replace(/\.png$/, '-light.png')).sort());
+    expectArticleContent(article, chapter, 'en-US');
     expect([...article.querySelectorAll('img')].every(img => img.alt && img.alt !== 'image.png' && !/[\u4e00-\u9fff]/.test(img.alt))).toBe(true);
     for (const link of article.querySelectorAll('a[href^="http"]')) { expect(link).toHaveAttribute('target', '_blank'); expect(link).toHaveAttribute('rel', 'noopener noreferrer'); }
     if (chapter.id === 'getting-started') {
