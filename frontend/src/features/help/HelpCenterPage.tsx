@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/shared/i18n/LocaleProvider';
 import { useDisplayMode } from '@/shared/layout/DisplayModeProvider';
 import { useAppearance } from '@/shared/theme/AppearanceProvider';
-import { useEffect, useRef, useState, type CSSProperties, type ComponentPropsWithoutRef } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ComponentPropsWithoutRef } from 'react';
 import { Button, Input, theme } from 'antd';
 import { AwStrokeIcon } from '@/shared/ui/AwStrokeIcon';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -163,9 +163,9 @@ export function HelpCenterPage() {
       })
       .then((data) => {
         if (data.length === 0) throw new Error('Empty help corpus');
-        const faqIndex = data.findIndex(item => item.id === 'faq');
+        const referenceIndex = data.findIndex(item => item.id === 'best-practices' || item.id === 'faq');
         const { title, markdown, sections } = t('runtimeHooks', { returnObjects: true });
-        data.splice(faqIndex < 0 ? data.length : faqIndex, 0, {
+        data.splice(referenceIndex < 0 ? data.length : referenceIndex, 0, {
           id: 'runtime-hooks',
           title,
           markdown,
@@ -226,15 +226,18 @@ export function HelpCenterPage() {
     </main>;
   }
 
+  const labels: Record<string, string> = t('chapterLabels', { returnObjects: true });
+  const chapterLabel = (item: HelpChapter) => labels[item.id] ?? item.title;
   if (showIndex) {
     const query = search.trim().toLocaleLowerCase();
     const items = chapters.flatMap(item => {
       const link = '/help?chapter=' + encodeURIComponent(item.id);
-      if (!query || item.title.toLocaleLowerCase().includes(query)) {
-        return [{ key: link, label: item.title, icon: 'book' }];
+      const label = chapterLabel(item);
+      if (!query || label.toLocaleLowerCase().includes(query) || item.title.toLocaleLowerCase().includes(query)) {
+        return [{ key: link, label, icon: 'book' }];
       }
       return item.sections.filter(section => section.title.toLocaleLowerCase().includes(query))
-        .map(section => ({ key: link + '#' + section.id, label: section.title, description: item.title, icon: 'doc' }));
+        .map(section => ({ key: link + '#' + section.id, label: section.title, description: label, icon: 'doc' }));
     });
     return <main className="ms-menu help-mobile-index" style={variables}>
       <MobileAccountHeading title={t('title')} fallback={<h1>{t('title')}</h1>} />
@@ -246,6 +249,11 @@ export function HelpCenterPage() {
     </main>;
   }
 
+  const groupStarts: Record<string, string> = {
+    'getting-started': t('groups.delivery'),
+    qca: t('groups.integrations'),
+    'best-practices': t('groups.reference'),
+  };
   return (
     <main className={`help-center${chapter.sections.length === 0 ? ' help-center-no-outline' : ''}`} style={variables}>
       {isMobile ? (
@@ -255,9 +263,12 @@ export function HelpCenterPage() {
           <div className="help-nav-title">{t('title')}</div>
           <div className="help-chapter-links">
             {chapters.map((item) => (
-              <Link key={item.id} to={`/help?chapter=${item.id}`} aria-current={item.id === chapter.id ? 'page' : undefined}>
-                {item.title}
-              </Link>
+              <Fragment key={item.id}>
+                {groupStarts[item.id] && <div className="help-chapter-group">{groupStarts[item.id]}</div>}
+                <Link to={`/help?chapter=${item.id}`} title={item.title} aria-current={item.id === chapter.id ? 'page' : undefined}>
+                  {chapterLabel(item)}
+                </Link>
+              </Fragment>
             ))}
           </div>
         </nav>
@@ -265,7 +276,7 @@ export function HelpCenterPage() {
 
       <article className="help-article" ref={article} key={chapter.id}>
         <div className="help-reading-width">
-          <div className="help-breadcrumb">{t('title')} <span>/</span> {chapter.title}</div>
+          <div className="help-breadcrumb">{t('title')} <span>/</span> {chapterLabel(chapter)}</div>
           <h1>{chapter.title}</h1>
           <div className="help-markdown">
             <ReactMarkdown remarkPlugins={[remarkGfm, [remarkSectionIds, chapter.sections], [remarkChapterLayout, chapter.id]]} components={{
@@ -282,8 +293,8 @@ export function HelpCenterPage() {
             }}>{chapter.markdown}</ReactMarkdown>
           </div>
           <footer className="help-pagination">
-            {chapterIndex > 0 ? <Link to={`/help?chapter=${chapters[chapterIndex - 1].id}`}><AwStrokeIcon name="chev-l" /><span><small>{t('previous')}</small>{chapters[chapterIndex - 1].title}</span></Link> : <span />}
-            {chapterIndex < chapters.length - 1 && <Link to={`/help?chapter=${chapters[chapterIndex + 1].id}`}><span><small>{t('next')}</small>{chapters[chapterIndex + 1].title}</span><AwStrokeIcon name="chev-r" /></Link>}
+            {chapterIndex > 0 ? <Link to={`/help?chapter=${chapters[chapterIndex - 1].id}`}><AwStrokeIcon name="chev-l" /><span><small>{t('previous')}</small>{chapterLabel(chapters[chapterIndex - 1])}</span></Link> : <span />}
+            {chapterIndex < chapters.length - 1 && <Link to={`/help?chapter=${chapters[chapterIndex + 1].id}`}><span><small>{t('next')}</small>{chapterLabel(chapters[chapterIndex + 1])}</span><AwStrokeIcon name="chev-r" /></Link>}
           </footer>
         </div>
       </article>

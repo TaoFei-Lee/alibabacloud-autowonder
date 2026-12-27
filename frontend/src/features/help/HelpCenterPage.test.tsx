@@ -398,10 +398,7 @@ describe('help locale lifecycle', () => {
 
 
 describe('complete bilingual help corpus', () => {
-  it('keeps all three guides before the FAQ and pairs images by chapter and locale', () => {
-    for (const corpus of [chapters, englishChapters]) {
-      expect(corpus.slice(-4).map(chapter => chapter.id)).toEqual(['user-guide', 'qca', 'prototype-design', 'faq']);
-    }
+  it('pairs images by chapter and locale', () => {
     for (const chapter of chapters) {
       const translated = englishChapters.find(item => item.id === chapter.id)!;
       expect(imagePaths(translated)).toEqual(imagePaths(chapter).map(path => path.replace('-zh-CN.png', '-en-US.png')));
@@ -409,6 +406,28 @@ describe('complete bilingual help corpus', () => {
   });
 
   beforeEach(() => server.use(http.get('/help/content.en-US.json', () => HttpResponse.json(englishChapters))));
+  it.each([
+    ['zh-CN', '帮助章节', '原型设计', '流水线与交付', '原型设计与评审', 'QCA 云端执行'],
+    ['en-US', 'Help chapters', 'Prototype Design', 'Delivery pipelines', 'Prototype design and review', 'QCA cloud execution'],
+  ] as const)('orders %s navigation and pagination without changing article titles', async (locale, navName, title, previous, current, next) => {
+    await i18n.changeLanguage(locale);
+    renderHelp('/help?chapter=prototype-design');
+    await screen.findByRole('heading', { level: 1, name: title });
+    const nav = within(screen.getByRole('navigation', { name: navName }));
+    const links = nav.getAllByRole('link');
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      'getting-started', 'project-onboarding', 'user-guide', 'prototype-design',
+      'qca', 'im-integration', 'runtime-hooks', 'best-practices', 'faq',
+    ].map(id => '/help?chapter=' + id));
+    expect(links.slice(2, 5).map(link => link.textContent)).toEqual([previous, current, next]);
+    expect(nav.getByRole('link', { name: current })).toHaveAttribute('aria-current', 'page');
+    const pagination = document.querySelectorAll('.help-pagination a');
+    expect(pagination[0]).toHaveAttribute('href', '/help?chapter=user-guide');
+    expect(pagination[0]).toHaveTextContent(previous);
+    expect(pagination[1]).toHaveAttribute('href', '/help?chapter=qca');
+    expect(pagination[1]).toHaveTextContent(next);
+  });
+
   it('switches mounted screenshot variants with locale, explicit appearance and system appearance', async () => {
     let systemListener: (() => void) | undefined;
     const media = { matches: false, addEventListener: vi.fn((_: string, callback: () => void) => { systemListener = callback; }), removeEventListener: vi.fn() };

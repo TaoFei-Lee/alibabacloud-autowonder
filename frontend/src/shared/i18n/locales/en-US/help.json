@@ -15,6 +15,17 @@
   },
   "title": "Help center",
   "chapters": "Help chapters",
+  "groups": {
+    "delivery": "Setup and delivery",
+    "integrations": "Integrations",
+    "reference": "Reference"
+  },
+  "chapterLabels": {
+    "user-guide": "Delivery pipelines",
+    "prototype-design": "Prototype design and review",
+    "qca": "QCA cloud execution",
+    "runtime-hooks": "Runtime Hooks"
+  },
   "outline": "On this page",
   "download": "Download",
   "previous": "Previous chapter",

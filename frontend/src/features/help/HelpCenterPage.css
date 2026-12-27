@@ -12,8 +12,10 @@
 .help-center a:focus-visible { outline: 2px solid var(--help-primary); outline-offset: 3px; }
 .help-chapters { padding: 30px 16px; border-right: 1px solid var(--help-border); display: flex; flex-direction: column; min-height: 0; }
 .help-nav-title { padding: 0 16px 24px; font-size: calc(18px + var(--aw-font-boost)); font-weight: 600; }
-.help-chapter-links { display: flex; flex-direction: column; gap: 6px; }
-.help-chapter-links a { position: relative; padding: 12px 12px 12px 22px; border-radius: var(--help-radius); color: var(--help-text); font-size: calc(15px + var(--aw-font-boost)); line-height: calc(24px + var(--aw-line-boost)); text-wrap: balance; }
+.help-chapter-links { display: flex; flex-direction: column; gap: 3px; }
+.help-chapter-group { padding: 0 12px 5px 16px; color: var(--help-muted); font-weight: 500; font-size: calc(13px + var(--aw-font-boost)); line-height: 1.5; }
+.help-chapter-group:not(:first-child) { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--help-border); }
+.help-chapter-links a { position: relative; padding: 8px 10px 8px 22px; border-radius: var(--help-radius); color: var(--help-text); font-size: calc(15px + var(--aw-font-boost)); line-height: calc(24px + var(--aw-line-boost)); text-wrap: balance; }
 .help-chapter-links a:hover { background: var(--help-fill); }
 .help-chapter-links a[aria-current] { color: var(--help-primary); background: var(--help-selected); font-weight: 500; }
 .help-chapter-links a[aria-current]::before { position: absolute; content: ''; left: 8px; top: 50%; width: 6px; height: 6px; transform: translateY(-50%); border-radius: 50%; background: var(--help-primary); }
