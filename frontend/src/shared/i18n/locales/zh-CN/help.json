@@ -21,7 +21,7 @@
     "reference": "使用参考"
   },
   "chapterLabels": {
-    "user-guide": "流水线与交付",
+    "user-guide": "项目接入与交付",
     "prototype-design": "原型设计与评审",
     "qca": "QCA 云端执行",
     "runtime-hooks": "Runtime Hooks"

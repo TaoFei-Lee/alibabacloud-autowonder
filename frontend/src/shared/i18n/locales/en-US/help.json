@@ -21,7 +21,7 @@
     "reference": "Reference"
   },
   "chapterLabels": {
-    "user-guide": "Delivery pipelines",
+    "user-guide": "Project setup and delivery",
     "prototype-design": "Prototype design and review",
     "qca": "QCA cloud execution",
     "runtime-hooks": "Runtime Hooks"

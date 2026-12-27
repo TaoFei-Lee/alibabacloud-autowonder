@@ -154,7 +154,7 @@ describe('帮助中心静态文档', () => {
     renderHelp(`/help?chapter=${chapter.id}`);
     await screen.findByRole('heading', { level: 1, name: chapter.title });
     const article = document.querySelector('article')!;
-    expect(article.querySelector('.help-markdown')!.textContent!.length).toBeGreaterThan(chapter.id === 'project-onboarding' ? 100 : 200);
+    expect(article.querySelector('.help-markdown')!.textContent!.length).toBeGreaterThan(200);
     expect(screen.queryByText(/版式预览|正文待接入|原始截图待接入/)).not.toBeInTheDocument();
     if (chapter.sections.length === 0) expect(screen.queryByRole('navigation', { name: '本页目录' })).not.toBeInTheDocument();
     expectArticleContent(article, chapter, 'zh-CN');
@@ -230,12 +230,12 @@ describe('帮助中心静态文档', () => {
     expect([...document.querySelectorAll('.help-markdown strong')].some(el => el.textContent?.includes('项目管理员'))).toBe(true);
   });
 
-  it('项目接入说明区分跳过引导和不再提醒的后果', async () => {
-    renderHelp('/help?chapter=project-onboarding');
-    await screen.findByRole('heading', { level: 1, name: '新项目接入' });
+  it('项目接入与交付说明区分跳过引导和不再提示的后果', async () => {
+    renderHelp('/help?chapter=user-guide');
+    await screen.findByRole('heading', { level: 1, name: '新项目接入与交付流水线配置' });
     const article = screen.getByRole('article');
-    expect(article).toHaveTextContent('需要另建一个工作空间');
-    expect(article).toHaveTextContent('当前账号以后新建工作空间时都不会再显示引导');
+    expect(article).toHaveTextContent('「跳过」只结束当前空间的引导');
+    expect(article).toHaveTextContent(/「不再提示」.*今后新建的空间/);
   });
 
   it('IM配置保留公开截图及全部教程章节', async () => {
@@ -285,16 +285,21 @@ describe('帮助中心静态文档', () => {
     expect(lists.every(list => !list.hasAttribute('start') || list.getAttribute('start') === '1')).toBe(true);
   });
 
-  it('本页目录链接到两个接入步骤和提示', async () => {
-    renderHelp('/help?chapter=project-onboarding');
-    await screen.findByRole('heading', { level: 1, name: '新项目接入' });
-    const steps = chapters.find(chapter => chapter.id === 'project-onboarding')!.sections;
-    expect(steps.map(step => step.id)).toEqual(['project-onboarding-step-1', 'project-onboarding-step-2', 'project-onboarding-tips']);
-    for (const step of steps) {
-      expect(screen.getByRole('heading', { level: 2, name: step.title })).toHaveAttribute('id', step.id);
-      const link = screen.getByRole('link', { name: step.title });
-      expect(link).toHaveAttribute('href', `/help?chapter=project-onboarding#${step.id}`);
-    }
+  it.each([
+    ['', ''],
+    ['#project-onboarding-step-1', '#user-guide-workspace'],
+    ['#project-onboarding-step-2', '#user-guide-initialization'],
+    ['#project-onboarding-tips', '#user-guide-default-template'],
+  ])('旧项目接入链接 %s 跳转到对应段落并保留其他参数', async (hash, target) => {
+    const router = createMemoryRouter([{ path: '/help', element: <HelpCenterPage /> }], {
+      initialEntries: ['/help?chapter=project-onboarding&keep=raw' + hash],
+    });
+    render(<RouterProvider router={router} />);
+    await screen.findByRole('heading', { level: 1, name: '新项目接入与交付流水线配置' });
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(router.state.location.search).toBe('?chapter=user-guide&keep=raw');
+    expect(router.state.location.hash).toBe(target);
+    if (target) expect(document.querySelector(target)).toBeInTheDocument();
   });
 
   it('静态文档请求失败时显示错误', async () => {
@@ -338,7 +343,7 @@ describe('help locale lifecycle', () => {
   });
 
   const english = chapters.map(chapter => ({ ...chapter, title: `English ${chapter.id}`, markdown: chapter.markdown.replace(/Q：/g, 'Q:').replace(/A：/g, 'A:') }));
-  function routed(path = '/help?chapter=project-onboarding&keep=raw#project-onboarding-step-4') {
+  function routed(path = '/help?chapter=user-guide&keep=raw#user-guide-initialization') {
     const router = createMemoryRouter([{ path: '/help', element: <><LanguageSwitch /><HelpCenterPage /></> }], { initialEntries: [path] });
     render(<RouterProvider router={router} />);
     return router;
@@ -346,17 +351,17 @@ describe('help locale lifecycle', () => {
   it('switches the mounted selected chapter and outline without changing hash or unrelated parameters', async () => {
     server.use(http.get('/help/content.en-US.json', () => HttpResponse.json(english)));
     const router = routed();
-    await screen.findByRole('heading', { level: 1, name: '新项目接入' });
+    await screen.findByRole('heading', { level: 1, name: '新项目接入与交付流水线配置' });
     const article = document.querySelector('article');
     fireEvent.click(screen.getByRole('button', { name: '切换语言' }));
     fireEvent.click(await screen.findByText('English'));
-    await screen.findByRole('heading', { level: 1, name: 'English project-onboarding' });
+    await screen.findByRole('heading', { level: 1, name: 'English user-guide' });
     expect(document.querySelector('article')).toBe(article);
     expect(screen.getByRole('navigation', { name: 'On this page' })).toBeInTheDocument();
-    expect(router.state.location.search).toBe('?chapter=project-onboarding&keep=raw');
-    expect(router.state.location.hash).toBe('#project-onboarding-step-4');
+    expect(router.state.location.search).toBe('?chapter=user-guide&keep=raw');
+    expect(router.state.location.hash).toBe('#user-guide-initialization');
     await act(() => i18n.changeLanguage('zh-CN'));
-    await screen.findByRole('heading', { level: 1, name: '新项目接入' });
+    await screen.findByRole('heading', { level: 1, name: '新项目接入与交付流水线配置' });
     expect(document.querySelector('article')).toBe(article);
   });
   it('retains all eight ASCII-colon FAQ groups and rich answer content', async () => {
@@ -407,8 +412,8 @@ describe('complete bilingual help corpus', () => {
 
   beforeEach(() => server.use(http.get('/help/content.en-US.json', () => HttpResponse.json(englishChapters))));
   it.each([
-    ['zh-CN', '帮助章节', '原型设计', '流水线与交付', '原型设计与评审', 'QCA 云端执行'],
-    ['en-US', 'Help chapters', 'Prototype Design', 'Delivery pipelines', 'Prototype design and review', 'QCA cloud execution'],
+    ['zh-CN', '帮助章节', '原型设计', '项目接入与交付', '原型设计与评审', 'QCA 云端执行'],
+    ['en-US', 'Help chapters', 'Prototype Design', 'Project setup and delivery', 'Prototype design and review', 'QCA cloud execution'],
   ] as const)('orders %s navigation and pagination without changing article titles', async (locale, navName, title, previous, current, next) => {
     await i18n.changeLanguage(locale);
     renderHelp('/help?chapter=prototype-design');
@@ -416,10 +421,10 @@ describe('complete bilingual help corpus', () => {
     const nav = within(screen.getByRole('navigation', { name: navName }));
     const links = nav.getAllByRole('link');
     expect(links.map(link => link.getAttribute('href'))).toEqual([
-      'getting-started', 'project-onboarding', 'user-guide', 'prototype-design',
+      'getting-started', 'user-guide', 'prototype-design',
       'qca', 'im-integration', 'runtime-hooks', 'best-practices', 'faq',
     ].map(id => '/help?chapter=' + id));
-    expect(links.slice(2, 5).map(link => link.textContent)).toEqual([previous, current, next]);
+    expect(links.slice(1, 4).map(link => link.textContent)).toEqual([previous, current, next]);
     expect(nav.getByRole('link', { name: current })).toHaveAttribute('aria-current', 'page');
     const pagination = document.querySelectorAll('.help-pagination a');
     expect(pagination[0]).toHaveAttribute('href', '/help?chapter=user-guide');
@@ -496,9 +501,9 @@ describe('complete bilingual help corpus', () => {
       expect(within(article).getByRole('link', { name: 'Download auto-wonder.zip' })).toHaveAttribute('download', 'auto-wonder.zip');
       expect(article).toHaveTextContent('Use the AutoWonder platform MCP to perform operations.');
     }
-    if (chapter.id === 'project-onboarding') {
-      expect(article).toHaveTextContent('create another Workspace to see the guide again');
-      expect(article).toHaveTextContent('the guide will no longer appear in new Workspaces you create with this account');
+    if (chapter.id === 'user-guide') {
+      expect(article).toHaveTextContent('Skip closes it for this Workspace only');
+      expect(article).toHaveTextContent(/Do not show again.*any new Workspaces you create with this account/);
     }
     if (chapter.id === 'im-integration') {
       expect([...article.querySelectorAll('img')].map(img => img.getAttribute('src'))).toEqual(['/help/assets/14-en-US-light.png']);

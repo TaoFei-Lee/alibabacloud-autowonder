@@ -7,7 +7,7 @@ import { useAppearance } from '@/shared/theme/AppearanceProvider';
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ComponentPropsWithoutRef } from 'react';
 import { Button, Input, theme } from 'antd';
 import { AwStrokeIcon } from '@/shared/ui/AwStrokeIcon';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import ReactMarkdown, { type ExtraProps } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Root, Blockquote } from 'mdast';
@@ -70,7 +70,7 @@ function remarkChapterLayout(chapterId: string) {
         ];
       }
     }
-    if (chapterId === 'project-onboarding' || chapterId === 'im-integration') {
+    if (chapterId === 'im-integration') {
       for (let index = 0; index < tree.children.length - 1; index++) {
         const first = tree.children[index];
         const second = tree.children[index + 1];
@@ -219,6 +219,17 @@ export function HelpCenterPage() {
     '--help-fill': token.colorFillQuaternary,
     '--help-radius': `${token.borderRadius}px`,
   } as CSSProperties;
+
+  if (params.get('chapter') === 'project-onboarding') {
+    const search = new URLSearchParams(params);
+    search.set('chapter', 'user-guide');
+    const anchors: Record<string, string> = {
+      '#project-onboarding-step-1': '#user-guide-workspace',
+      '#project-onboarding-step-2': '#user-guide-initialization',
+      '#project-onboarding-tips': '#user-guide-default-template',
+    };
+    return <Navigate replace to={{ search: search.toString(), hash: anchors[location.hash] ?? '' }} />;
+  }
 
   if (loadFailed || !chapter || !chapters) {
     return <main className="help-load-state" style={variables} role={loadFailed ? 'alert' : 'status'}>

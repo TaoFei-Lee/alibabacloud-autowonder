@@ -11,15 +11,15 @@ vi.mock('@/shared/layout/DisplayModeProvider', () => ({ useDisplayMode: () => ({
 it('finds a chapter by its navigation label or original article title', async () => {
   const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   server.use(http.get('/help/content.json', () => HttpResponse.json([
-    { id: 'user-guide', title: 'AutoWonder 新用户操作手册', markdown: '', sections: [] },
+    { id: 'user-guide', title: '新项目接入与交付流水线配置', markdown: '', sections: [] },
   ])));
   try {
     render(<MemoryRouter initialEntries={['/help']}><HelpCenterPage /></MemoryRouter>);
     const search = await screen.findByRole('textbox');
-    for (const query of ['流水线', '新用户操作手册']) {
+    for (const query of ['项目接入与交付', '新项目接入', '流水线配置']) {
       await userEvent.clear(search);
       await userEvent.type(search, query);
-      expect(screen.getByRole('link', { name: '流水线与交付' })).toHaveAttribute('href', '/help?chapter=user-guide');
+      expect(screen.getByRole('link', { name: '项目接入与交付' })).toHaveAttribute('href', '/help?chapter=user-guide');
     }
   } finally {
     scroll.mockRestore();
