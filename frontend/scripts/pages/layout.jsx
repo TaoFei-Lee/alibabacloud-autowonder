@@ -1,11 +1,11 @@
 import { Fragment } from 'react'
+import { AwStrokeIcon } from '../../src/shared/ui/AwStrokeIcon'
 
 const repo = 'https://github.com/aliyun/alibabacloud-autowonder'
 const icons = {
   menu: 'M3 6h18M3 12h18M3 18h18',
   list: 'M4 6h.1M4 12h.1M4 18h.1M9 6h11M9 12h11M9 18h11',
   chevron: 'm6 9 6 6 6-6',
-  language: 'M2 5h12M8 2v3M11 5c-1 6-4 10-9 12M4 9c1 3 3 5 6 6m1 7 5-13h1l5 13m-9-4h7',
   moon: 'M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z',
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
@@ -163,7 +163,7 @@ export function Page(props) {
             <a className="site" href={home}>{t.home}</a>
             <a className="github" href={repo}>GitHub ↗</a>
             <a className="locale" href={alternate} hrefLang={other.locale} lang={other.locale}
-              title={language} aria-label={language}><Icon name="language" /><span>{language}</span></a>
+              title={language} aria-label={language}><AwStrokeIcon name="globe" size={16} /><span>{language}</span></a>
             <button className="theme" hidden data-light={t.toLight} data-dark={t.toDark}>
               <Icon name="sun" /><Icon name="moon" />
             </button>

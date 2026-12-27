@@ -8,6 +8,7 @@ on:
       - frontend/public/help/**
       - frontend/src/shared/i18n/locales/*/help.json
       - frontend/src/features/help/helpContent.ts
+      - frontend/src/shared/ui/AwStrokeIcon.tsx
       - frontend/scripts/pages/**
       - frontend/package*.json
       - frontend/vite.config.ts
