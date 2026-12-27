@@ -44,7 +44,7 @@ function Navigation({ article, articles, help }) {
       <nav aria-label={help.outline}>
         <div className="outline-title">{help.outline}</div>
         {article.outline.map(h =>
-          <a key={h.id} className={'level-' + h.level} href={'#' + h.id}>{h.title}</a>)}
+          <a key={h.id} className={'level-' + h.level} href={'#' + h.id} title={h.title}>{h.title}</a>)}
       </nav>
     </details>}
     {!article && <a className="mobile-files" href="#downloads"><Icon name="arrow" />{t.files}</a>}

@@ -66,12 +66,13 @@ header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--li
 
 /* Shared chapter navigation and page outline */
 .docs-shell {
+  --right-column: fit-content(min(30vw, 400px));
   display: grid;
-  grid-template-columns: clamp(204px, 17.5vw, 300px) minmax(0, 1fr) clamp(180px, 16.5vw, 300px);
+  grid-template-columns: fit-content(min(21vw, 264px)) minmax(0, 1fr) var(--right-column);
   align-items: start;
   min-height: calc(100dvh - var(--bar));
 }
-.docs-shell:has(.library) { grid-template-columns: clamp(204px, 17.5vw, 300px) minmax(0, 1fr) clamp(228px, 20vw, 360px) }
+.docs-shell:has(.library) { --right-column: clamp(228px, 20vw, 360px) }
 .rails { display: contents }
 .rails summary, .mobile-files { display: none }
 .rails details, .files {
@@ -85,7 +86,7 @@ header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--li
 .chapters {
   grid-area: 1 / 1;
   height: calc(100dvh - var(--bar) - 1px);
-  padding: 24px calc(var(--edge) * .55);
+  padding: 24px 12px;
   border-right: 1px solid var(--line);
 }
 .chapters nav { display: flex; flex-direction: column; gap: 3px }
@@ -93,6 +94,7 @@ header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--li
   position: relative;
   padding: 9px 10px 9px 22px;
   font-size: 15px;
+  font-weight: 500;
   line-height: 1.5;
   border-radius: 7px;
   text-wrap: balance;
@@ -101,7 +103,7 @@ header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--li
 .chapters .group { color: var(--muted); font-size: 13px; font-weight: 500; padding: 0 14px 4px 18px }
 .chapters .group ~ .group { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line) }
 .chapters a:hover { background: var(--pale); text-decoration: none }
-.chapters a[aria-current] { color: var(--blue); background: var(--tile); font-weight: 600 }
+.chapters a[aria-current] { color: var(--blue); background: var(--tile) }
 .chapters a[aria-current]::before {
   content: "";
   position: absolute;
@@ -120,7 +122,12 @@ header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--li
 .outline a.level-3 { padding-left: 26px }
 .outline a.level-4 { padding-left: 38px; font-size: 13px }
 .outline a:hover { color: var(--blue); text-decoration: none }
-.outline a[aria-current] { color: var(--blue); border-color: currentColor; font-weight: 550 }
+/* Keep the text width stable as the current section changes during scrolling. */
+.outline a[aria-current] { color: var(--blue); border-color: currentColor }
+@media (min-width: 961px) {
+  .outline { min-width: 168px; padding-right: clamp(14px, 1.4vw, 28px) }
+  .outline a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+}
 .docs-shell main { grid-area: 1 / 2; min-width: 0; padding: 30px var(--gutter) 64px }
 .docs-shell:not(:has(.outline, .files)) main { grid-column-end: -1 }
 
@@ -214,7 +221,6 @@ body:has(dialog[open]) { overflow: hidden }
   .intro form:not([hidden]) { padding-left: 10px; gap: 6px; width: 64% }
   .intro button { padding: 6px 12px }
   .intro nav { column-gap: 12px; font-size: 13px }
-  .outline { padding-right: 14px }
   .chapters a { font-size: 14px }
 }
 @media (max-width: 960px) {
