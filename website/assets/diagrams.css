@@ -85,8 +85,8 @@
   color: #29334b;
 }
 .person-card:last-child { background: #f4faf7; border-color: #d8e8df; }
-.delivery-role { font-size: 12px; color: #894c2e; font-weight: 650; }
-.person-card svg { margin: 8px 0 4px; color: #a65b36; }
+.delivery-role { text-align: center; font-size: 12px; color: #894c2e; font-weight: 650; }
+.person-card svg { margin: 8px auto 4px; color: #a65b36; }
 .person-card h3 { font-size: 12px; line-height: 1.45; margin: 8px 0 6px; }
 .person-card p, .person-card small { color: #505b71; font-size: 12px; line-height: 1.55; }
 .person-card small { margin-top: 8px; }
