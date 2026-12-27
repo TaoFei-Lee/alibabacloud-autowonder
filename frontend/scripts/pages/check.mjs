@@ -61,8 +61,17 @@ export function checkPages(siteDir, aliases) {
     assert(index, `Missing ${prefix}index.html`);
     const articles = files.filter(file => file.startsWith(prefix) && !file.slice(prefix.length).includes('/')
       && file !== prefix + 'index.html');
-    const links = Array.from(index.querySelectorAll('.guide h3 a'), a => localPath(new URL(a.href)));
-    assert.deepEqual(links.sort(), articles, `${prefix}index.html: chapter links`);
+    const hrefs = (page, selector) => Array.from(page.querySelectorAll(selector), a => a.getAttribute('href'));
+    const links = hrefs(index, '.guide h3 a');
+    const resolveLink = href => localPath(new URL(href, index.URL));
+    assert.deepEqual(links.map(resolveLink).sort(), articles, `${prefix}index.html: chapter links`);
+    const navigation = ['./', ...links];
+    for (const href of navigation) {
+      const file = resolveLink(href);
+      const page = pages.get(file);
+      assert.deepEqual(hrefs(page, '.chapters nav a'), navigation, `${file}: chapter navigation order`);
+      assert.deepEqual(hrefs(page, '.chapters a[aria-current="page"]'), [href], `${file}: current chapter`);
+    }
     const entries = JSON.parse(readFileSync(join(siteDir, prefix, 'search.json'), 'utf8'));
     const indexed = new Set();
     for (const entry of entries) {
@@ -74,9 +83,13 @@ export function checkPages(siteDir, aliases) {
     }
     assert.deepEqual([...indexed].sort(), articles, `${prefix}search.json: missing chapters`);
     return articles.map(file => {
-      const article = pages.get(file).querySelector('article');
+      const page = pages.get(file);
+      const article = page.querySelector('article');
       assert(article, `${file}: missing article`);
       const headings = Array.from(article.querySelectorAll('h2, h3, h4'), h => [h.tagName, h.id]);
+      const outline = hrefs(page, '.outline nav a[href^="#"]');
+      assert.deepEqual(outline, headings.map(([, id]) => '#' + id), `${file}: outline order`);
+      if (!headings.length) assert(!page.querySelector('.outline'), `${file}: empty outline`);
       const images = Array.from(article.querySelectorAll('img[data-dark]'), img =>
         basename(img.dataset.dark).replace(/-(?:zh-CN|en-US)-dark\.png$/, ''));
       return [file.slice(prefix.length), headings, images];

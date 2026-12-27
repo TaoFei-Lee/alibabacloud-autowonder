@@ -2,6 +2,9 @@ import { Fragment } from 'react'
 
 const repo = 'https://github.com/aliyun/alibabacloud-autowonder'
 const icons = {
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  list: 'M4 6h.1M4 12h.1M4 18h.1M9 6h11M9 12h11M9 18h11',
+  chevron: 'm6 9 6 6 6-6',
   language: 'M2 5h12M8 2v3M11 5c-1 6-4 10-9 12M4 9c1 3 3 5 6 6m1 7 5-13h1l5 13m-9-4h7',
   moon: 'M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z',
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
@@ -23,15 +26,40 @@ function Icon({ name }) {
   </svg>
 }
 
+function Navigation({ article, articles, help }) {
+  const t = help.portal
+  return <div className="rails">
+    <details className="chapters" open>
+      <summary><Icon name="menu" />{t.all}<Icon name="chevron" /></summary>
+      <nav aria-label={t.all}>
+        <a className="all" href="./" aria-current={article ? undefined : 'page'}>{t.all}</a>
+        {articles.map(a => <Fragment key={a.id}>
+          {a.group && <div className="group">{a.group}</div>}
+          <a href={a.file} title={a.title} aria-current={article === a ? 'page' : undefined}>{a.label}</a>
+        </Fragment>)}
+      </nav>
+    </details>
+    {article?.outline.length > 0 && <details className="outline" open>
+      <summary><Icon name="list" />{help.outline}<Icon name="chevron" /></summary>
+      <nav aria-label={help.outline}>
+        <div className="outline-title">{help.outline}</div>
+        {article.outline.map(h =>
+          <a key={h.id} className={'level-' + h.level} href={'#' + h.id}>{h.title}</a>)}
+      </nav>
+    </details>}
+    {!article && <a className="mobile-files" href="#downloads"><Icon name="arrow" />{t.files}</a>}
+  </div>
+}
+
 function Library({ articles, downloads, help: { portal: t } }) {
   const fileLabels = {
     'auto-wonder.zip': t.skill,
     'AutoWonder-E2E-customer-kit.zip': t.e2e,
     'initialize-autowonder-harness.zip': t.harness,
   }
-  return <main id="main">
-    <div className="intro">
-      <div className="wrap">
+  return <>
+    <main id="main" className="library">
+      <div className="intro">
         <h1>{t.title}</h1>
         <form role="search" hidden>
           <Icon name="search" />
@@ -43,8 +71,6 @@ function Library({ articles, downloads, help: { portal: t } }) {
           {articles.filter(a => a.group).map(a => <a key={a.id} href={'#group-' + a.id}>{a.group}</a>)}
         </nav>
       </div>
-    </div>
-    <div className="wrap library">
       <section id="guides">
         {articles.map(a => <Fragment key={a.id}>
           {a.group && <h2 id={'group-' + a.id}>{a.group}</h2>}
@@ -67,17 +93,17 @@ function Library({ articles, downloads, help: { portal: t } }) {
         <button type="button">{t.all}</button>
         <div />
       </section>
-      <section className="files">
-        <h2>{t.files}</h2>
-        {downloads.map(file => <a key={file.name} className="download" download={file.name} href={file.link}>
-          <span>{fileLabels[file.name] ?? file.name}
-            <small>ZIP · {file.bytes < 1024 ? file.bytes + ' B' : Math.ceil(file.bytes / 1024) + ' KB'}</small>
-          </span>
-          <Icon name="arrow" />
-        </a>)}
-      </section>
-    </div>
-  </main>
+    </main>
+    <section id="downloads" className="files">
+      <h2>{t.files}</h2>
+      {downloads.map(file => <a key={file.name} className="download" download={file.name} href={file.link}>
+        <span>{fileLabels[file.name] ?? file.name}
+          <small>ZIP · {file.bytes < 1024 ? file.bytes + ' B' : Math.ceil(file.bytes / 1024) + ' KB'}</small>
+        </span>
+        <Icon name="arrow" />
+      </a>)}
+    </section>
+  </>
 }
 
 function Reader({ articles, article, help }) {
@@ -85,24 +111,15 @@ function Reader({ articles, article, help }) {
   const idx = articles.indexOf(article)
   const prev = articles[idx - 1]
   const next = articles[idx + 1]
-  return <main id="main" className="wrap reader">
-    {article.outline.length > 0 && <aside>
-      <details open>
-        <summary>{help.outline}</summary>
-        <nav aria-label={help.outline}>
-          {article.outline.map(h =>
-            <a key={h.id} className={'level-' + h.level} href={'#' + h.id}>{h.title}</a>)}
-        </nav>
-      </details>
-    </aside>}
+  return <main id="main" className="reader">
     <article data-copy={help.code.copy} data-copied={help.code.copied}
       data-selected={t.selected} data-copy-label={help.code.copyLabel}>
-      <a className="back" href="./">← {t.all}</a>
+      <div className="breadcrumb"><a href="./">{t.name}</a><span aria-hidden="true">/</span>{article.label}</div>
       <h1>{article.title}</h1>
       <div className="markdown" dangerouslySetInnerHTML={{ __html: article.body }} />
       <nav className="related">
-        {prev && <a href={prev.file} rel="prev">← {prev.label}</a>}
-        {next && <a href={next.file} rel="next">{next.label} →</a>}
+        {prev && <a href={prev.file} rel="prev"><small>← {help.previous}</small>{prev.label}</a>}
+        {next && <a href={next.file} rel="next"><small>{help.next} →</small>{next.label}</a>}
       </nav>
     </article>
     {article.images && <dialog aria-label={t.original}>
@@ -133,6 +150,7 @@ export function Page(props) {
       <link rel="icon" href="data:," />
       <script src={prefix + 'preferences.js'} />
       <link rel="stylesheet" href={prefix + 'docs.css'} />
+      <script src={prefix + 'navigation.js'} defer />
       <script src={prefix + (article ? 'article.js' : 'search.js')} defer />
     </head>
     <body id="top">
@@ -152,7 +170,10 @@ export function Page(props) {
           </nav>
         </div>
       </header>
-      {article ? <Reader {...props} /> : <Library {...props} />}
+      <div className="docs-shell">
+        <Navigation {...props} />
+        {article ? <Reader {...props} /> : <Library {...props} />}
+      </div>
       <footer className="wrap">
         <a href={home}>AutoWonder</a>
         <a href={home + '#community'}>{t.community}</a>

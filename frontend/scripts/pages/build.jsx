@@ -59,7 +59,7 @@ assert.deepEqual(...languages.map(l => Object.keys(l.help.portal).sort()), 'Miss
 
 rmSync(site, { recursive: true, force: true })
 mkdirSync(join(docs, 'assets'), { recursive: true })
-for (const file of ['index.html', 'assets', 'docs/assets/manual.svg', 'docs/docs.css', 'docs/preferences.js', 'docs/article.js', 'docs/search.js']) {
+for (const file of ['index.html', 'assets', 'docs/assets/manual.svg', 'docs/docs.css', 'docs/preferences.js', 'docs/navigation.js', 'docs/article.js', 'docs/search.js']) {
   cpSync(join(website, file), join(site, file), { recursive: true })
 }
 
