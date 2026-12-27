@@ -292,7 +292,7 @@ export function HelpCenterPage() {
           <div className="help-markdown">
             <ReactMarkdown remarkPlugins={[remarkGfm, [remarkSectionIds, chapter.sections], [remarkChapterLayout, chapter.id]]} components={{
               pre: CodeBlock,
-              img: ({ node: _node, src, ...props }) => <img {...props} src={src?.replace(/^(\/help\/assets\/\d{2}-(?:zh-CN|en-US))\.png$/, `$1-${appearance}.png`)} />,
+              img: ({ node: _node, src, ...props }) => <img {...props} src={src?.replace(/^(\/help\/assets\/[\w-]+-(?:zh-CN|en-US))\.png$/, `$1-${appearance}.png`)} />,
               a: ({ node: _node, href, children, ...props }) => {
                 const archive = href?.match(/^\/help\/assets\/([\w-]+\.zip)$/)?.[1];
                 if (archive) {

@@ -18,8 +18,7 @@ const chapters = JSON.parse(readFileSync(resolve(process.cwd(), 'public/help/con
 
 const englishChapters: typeof chapters = JSON.parse(readFileSync(resolve(process.cwd(), 'public/help/content.en-US.json'), 'utf8'));
 const assetDirectory = resolve(process.cwd(), 'public/help/assets');
-const screenshotIds = ['02', '14', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'];
-const diagramIds = ['guide-handoff', 'qca-architecture'];
+const imageIds = ['02', '14', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', 'guide-handoff', 'qca-architecture'];
 const guideDownloads = ['AutoWonder-E2E-customer-kit.zip', 'initialize-autowonder-harness.zip'];
 
 function imagePaths(chapter: typeof chapters[number]) {
@@ -31,11 +30,11 @@ function expectArticleContent(article: HTMLElement, chapter: typeof chapters[num
   expect(headings.map(el => [el.id, el.textContent, Number(el.tagName.slice(1))]))
     .toEqual(chapter.sections.map(section => [section.id, section.title, section.level ?? 2]));
   const images = [...article.querySelectorAll('img')];
-  const sources = imagePaths(chapter).map(path => path.replace(/(\/\d{2}-(?:zh-CN|en-US))\.png$/, '$1-light.png'));
+  const sources = imagePaths(chapter).map(path => path.replace(/\.png$/, '-light.png'));
   expect(images.map(img => img.getAttribute('src'))).toEqual(sources);
   const blocks = article.querySelectorAll('pre code');
   if (chapter.id === 'user-guide') {
-    expect(sources).toContain(`/help/assets/guide-handoff-${locale}.png`);
+    expect(sources).toContain(`/help/assets/guide-handoff-${locale}-light.png`);
     expect(blocks).toHaveLength(4);
     expect(blocks[0]).toHaveTextContent('/autowonder-configuration-guide');
     expect(blocks[1]).toHaveTextContent('PENDING_DECISION');
@@ -51,7 +50,7 @@ function expectArticleContent(article: HTMLElement, chapter: typeof chapters[num
     }
   }
   if (chapter.id === 'qca') {
-    expect(sources).toContain(`/help/assets/qca-architecture-${locale}.png`);
+    expect(sources).toContain(`/help/assets/qca-architecture-${locale}-light.png`);
     expect(within(article).getByRole('cell', { name: 'JDK 21 (Temurin)' })).toBeInTheDocument();
     expect(blocks).toHaveLength(2);
     expect(blocks[0]).toHaveTextContent('10.0.1.8');
@@ -96,14 +95,12 @@ afterEach(() => {
 });
 
 describe('帮助中心静态文档', () => {
-  it('公开截图引用与磁盘文件一致，内部身份和凭证截图均不发布', () => {
+  it('公开图片均有双语深浅色版本，内部身份和凭证截图均不发布', () => {
     const expectedFiles: string[] = [];
     for (const [corpus, locale] of [[chapters, 'zh-CN'], [englishChapters, 'en-US']] as const) {
-      // Different chapters may reuse a screenshot. Only screenshots have theme variants.
       const references = new Set(corpus.flatMap(imagePaths));
-      expect(references).toEqual(new Set([...screenshotIds, ...diagramIds].map(id => `/help/assets/${id}-${locale}.png`)));
-      expectedFiles.push(...screenshotIds.flatMap(id => ['dark', 'light'].map(theme => `${id}-${locale}-${theme}.png`)));
-      expectedFiles.push(...diagramIds.map(id => `${id}-${locale}.png`));
+      expect(references).toEqual(new Set(imageIds.map(id => `/help/assets/${id}-${locale}.png`)));
+      expectedFiles.push(...imageIds.flatMap(id => ['dark', 'light'].map(theme => `${id}-${locale}-${theme}.png`)));
     }
     const files = readdirSync(assetDirectory);
     expect(files.filter(file => file.endsWith('.png')).sort()).toEqual(expectedFiles.sort());
@@ -112,6 +109,10 @@ describe('帮助中心静态文档', () => {
       expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
       expect(bytes.readUInt32BE(16)).toBeGreaterThan(200);
       expect(bytes.readUInt32BE(20)).toBeGreaterThan(100);
+      if (file.endsWith('-dark.png')) {
+        const light = readFileSync(resolve(assetDirectory, file.replace('-dark.png', '-light.png')));
+        expect(bytes.equals(light), file).toBe(false);
+      }
     }
     const content = JSON.stringify([chapters, englishChapters]);
     for (const number of ['01', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '15']) {
@@ -433,27 +434,32 @@ describe('complete bilingual help corpus', () => {
     expect(pagination[1]).toHaveTextContent(next);
   });
 
-  it('switches mounted screenshot variants with locale, explicit appearance and system appearance', async () => {
+  const illustratedChapters = chapters.filter(chapter => imagePaths(chapter).length > 0);
+  it.each(illustratedChapters)('switches all images in $id with locale, explicit and system appearance', async zh => {
+    const en = englishChapters.find(chapter => chapter.id === zh.id)!;
+    const expectImages = (chapter: typeof zh, theme: 'light' | 'dark') => {
+      const sources = [...document.querySelectorAll('.help-markdown img')].map(img => img.getAttribute('src'));
+      expect(sources).toEqual(imagePaths(chapter).map(path => path.replace(/\.png$/, `-${theme}.png`)));
+    };
     let systemListener: (() => void) | undefined;
     const media = { matches: false, addEventListener: vi.fn((_: string, callback: () => void) => { systemListener = callback; }), removeEventListener: vi.fn() };
     vi.spyOn(window, 'matchMedia').mockReturnValue(media as unknown as MediaQueryList);
-    render(<AppearanceProvider accent="#f97316"><AppearanceSwitch /><MemoryRouter initialEntries={['/help']}><HelpCenterPage /></MemoryRouter></AppearanceProvider>);
-    await screen.findByRole('heading', { level: 1, name: chapters[0].title });
-    const sources = () => [...document.querySelectorAll('.help-markdown img')].map(img => img.getAttribute('src'));
-    expect(sources()).toEqual(['/help/assets/02-zh-CN-light.png']);
+    render(<AppearanceProvider accent="#f97316"><AppearanceSwitch /><MemoryRouter initialEntries={[`/help?chapter=${zh.id}`]}><HelpCenterPage /></MemoryRouter></AppearanceProvider>);
+    await screen.findByRole('heading', { level: 1, name: zh.title });
+    expectImages(zh, 'light');
     fireEvent.click(screen.getByRole('button', { name: '切换外观' }));
     fireEvent.click(await screen.findByText('深色'));
-    expect(sources()).toEqual(['/help/assets/02-zh-CN-dark.png']);
+    expectImages(zh, 'dark');
     await act(() => i18n.changeLanguage('en-US'));
-    await screen.findByRole('heading', { level: 1, name: englishChapters[0].title });
-    expect(sources()).toEqual(['/help/assets/02-en-US-dark.png']);
+    await screen.findByRole('heading', { level: 1, name: en.title });
+    expectImages(en, 'dark');
     // The appearance menu stays open, so locale changes update its labels in place.
     fireEvent.click(await screen.findByText('System'));
-    expect(sources()).toEqual(['/help/assets/02-en-US-light.png']);
+    expectImages(en, 'light');
     act(() => { media.matches = true; systemListener?.(); });
-    expect(sources()).toEqual(['/help/assets/02-en-US-dark.png']);
+    expectImages(en, 'dark');
     fireEvent.click(await screen.findByText('Light'));
-    expect(sources()).toEqual(['/help/assets/02-en-US-light.png']);
+    expectImages(en, 'light');
   });
 
   it('keeps all English help content and copyable examples free of Chinese text', () => {
