@@ -11,7 +11,7 @@
 | 首页结构 | `website/index.html` 是含 `{{语义键}}` 占位符的模板。新增文案时，在模板中引用对应的键。 |
 | 首页文案 | 在 `frontend/src/shared/i18n/locales/{zh-CN,en-US}/portal.json` 中用相同的键维护中英文，包括按钮、图片替代文本和无障碍标签。 |
 | 首页样式、脚本与图片 | `website/assets/` |
-| 首页和文档中心的公共控件 | `frontend/scripts/pages/layout.jsx` |
+| 首页和文档中心的公共控件与页脚 | 在 `frontend/scripts/pages/layout.jsx` 中维护 `Preferences` 和 `Footer`，共用样式在 `website/assets/shared.css`。页脚文案来自两种语言的 `portal.json`。 |
 | 语言和主题偏好的读取、保存与切换 | `website/docs/preferences.js` |
 
 ## 更新文档中心

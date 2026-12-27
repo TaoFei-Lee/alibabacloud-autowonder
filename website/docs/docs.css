@@ -57,14 +57,12 @@ svg:not(.aw-stroke-icon) { width: 21px; height: 21px; flex: none; fill: none; st
 .skip { position: fixed; top: -80px; padding: 8px; background: var(--surface); z-index: 10 }
 .skip:focus { top: 0 }
 header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: var(--surface) }
-.bar, .bar nav, footer { display: flex; align-items: center }
+.bar, .bar nav { display: flex; align-items: center }
 .bar { height: var(--bar); font-size: 15px }
 .bar img { display: block }
 [data-theme="dark"] .bar img { filter: brightness(2.7) }
 .home { margin-left: 20px; border-left: 1px solid var(--line); padding-left: 20px; font-weight: 600; color: var(--ink); line-height: 22px; font-size: 17px }
 .bar nav { gap: 26px; margin-left: auto }
-footer { border-top: 1px solid var(--line); color: var(--muted); padding: 26px 0; font-size: 14px; gap: 24px }
-footer a:last-child { margin-left: auto }
 
 /* Shared chapter navigation and page outline */
 .docs-shell {
@@ -261,7 +259,7 @@ body:has(dialog[open]) { overflow: hidden }
   :root { --bar: 58px }
   .bar img { width: 105px; height: auto }
   .home { margin-left: 10px; padding-left: 10px; font-size: 15px }
-  .bar nav, footer { gap: 12px; font-size: 13px }
+  .bar nav { gap: 12px; font-size: 13px }
   .bar .site { display: none }
   .intro { padding: 24px 18px; background-size: 145px auto, auto; background-position: right top -10px, center; margin-bottom: 24px }
   .intro h1 { font-size: clamp(24px, 5vw, 32px) }
@@ -281,10 +279,9 @@ body:has(dialog[open]) { overflow: hidden }
   .intro { background: var(--hero); border-radius: 10px; padding: 22px 14px }
   .intro form:not([hidden]) { padding-left: 9px; gap: 6px }
   .intro button { padding-inline: 10px }
-  .bar .github, footer a:first-child { display: none }
+  .bar .github { display: none }
   .bar nav { gap: 8px }
   .intro input { font-size: 16px }
-  footer { flex-wrap: wrap }
   .intro nav span { display: none }
 }
 @media (max-width: 420px) {

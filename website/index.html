@@ -11,7 +11,7 @@
 <script src="{{base}}docs/preferences.js"></script>
 <link rel="stylesheet" href="{{base}}assets/portal.css">
 <link rel="stylesheet" href="{{base}}assets/diagrams.css">
-<link rel="stylesheet" href="{{base}}assets/preferences.css">
+<link rel="stylesheet" href="{{base}}assets/shared.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
@@ -306,17 +306,7 @@
  <p class="portal-video-error" id="video-error" role="status" hidden>{{videoDialog.unavailable}}</p>
  <div class="demo-dialog-foot"><span>{{videoDialog.escape}}</span><a id="video-external" target="_blank" rel="noopener noreferrer">{{videoDialog.open}}</a></div>
 </dialog>
-<footer class="site-footer">
- <div class="container">
-  <div class="footer-main">
-   <div class="footer-brand"><a class="brand" href="#top" aria-label="{{nav.home}}"><img class="portal-logo" src="{{base}}assets/autowonder.svg" width="630" height="198" alt="AlibabaCloud – AutoWonder"></a><p>{{footer.tagline}}<br>{{footer.license}}</p></div>
-   <div class="footer-column"><h4>{{footer.product}}</h4><a href="#understand">{{footer.workflow}}</a><a href="#features">{{footer.features}}</a><a href="#getting-started">{{nav.getStarted}}</a><a href="#resources">{{nav.resources}}</a></div>
-   <div class="footer-column"><h4>{{footer.openSource}}</h4><a href="https://github.com/aliyun/alibabacloud-autowonder" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://github.com/aliyun/alibabacloud-autowonder/releases" target="_blank" rel="noopener noreferrer">{{footer.releases}}</a><a href="https://github.com/aliyun/alibabacloud-autowonder/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License ↗</a></div>
-   <div class="footer-column"><h4>{{footer.docs}}</h4><a href="{{docs}}">{{nav.docs}}</a><a href="https://github.com/aliyun/alibabacloud-autowonder/tree/main/docs" target="_blank" rel="noopener noreferrer">{{footer.projectDocs}}</a><a href="#community">{{nav.community}}</a><a href="#top">{{footer.backToTop}}</a></div>
-  </div>
-  <p class="preview-note">{{footer.previewNote}}</p>
- </div>
-</footer>
+{{siteFooter}}
 <div class="toast" id="toast" data-copied="{{copy.success}}" data-failed="{{copy.failed}}" role="status" aria-live="polite"></div>
 <script src="{{base}}assets/portal.js"></script>
 </body>

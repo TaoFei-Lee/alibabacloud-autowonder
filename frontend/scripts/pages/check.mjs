@@ -16,6 +16,24 @@ function localPath(url) {
   return path === '' || path.endsWith('/') ? path + 'index.html' : path;
 }
 
+function footerContent(page) {
+  const footers = page.querySelectorAll('body > footer');
+  assert.equal(footers.length, 1, `${page.URL}: expected one footer`);
+  const [footer] = footers;
+  const logo = footer.querySelector('.footer-brand a img');
+  assert(footer.matches('.site-footer') && logo, `${page.URL}: missing site footer`);
+  const links = Array.from(footer.querySelectorAll('a'));
+  for (const link of links) assert(link.textContent.trim() || link.getAttribute('aria-label'), `${page.URL}: empty footer link`);
+  // Only "Back to top" stays on the current page. Resolve the rest under the project prefix.
+  assert.equal(links.pop()?.getAttribute('href'), '#top', `${page.URL}: back to top`);
+  const targets = links.map(link => {
+    const url = new URL(link.href);
+    if (url.href.startsWith(root.href)) url.pathname = root.pathname + localPath(url);
+    return [link.textContent, url.href];
+  });
+  return { text: footer.textContent, logo: logo.src, targets };
+}
+
 function checkHome(page, docs, otherHome) {
   const file = localPath(new URL(page.URL));
   const english = file === 'en/index.html';
@@ -139,10 +157,12 @@ export function checkPages(siteDir, aliases, release) {
     const resolveLink = href => localPath(new URL(href, index.URL));
     assert.deepEqual(links.map(resolveLink).sort(), articles, `${prefix}index.html: chapter links`);
     const navigation = ['./', ...links];
+    const home = prefix === 'docs/en/' ? en : zh;
+    const footer = footerContent(home);
     for (const href of navigation) {
       const file = resolveLink(href);
       const page = pages.get(file);
-      const home = prefix === 'docs/en/' ? en : zh;
+      assert.deepEqual(footerContent(page), footer, `${file}: footer must match the localized home page`);
       assert.equal(localPath(new URL(page.querySelector('a.site').href)), localPath(new URL(home.URL)), `${file}: home`);
       assert.deepEqual(hrefs(page, '.chapters nav a'), navigation, `${file}: chapter navigation order`);
       assert.deepEqual(hrefs(page, '.chapters a[aria-current="page"]'), [href], `${file}: current chapter`);

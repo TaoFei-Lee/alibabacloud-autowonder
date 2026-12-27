@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { assembleHelpChapters, helpGroupStarts } from '../../src/features/help/helpContent'
 import { renderChapter } from './markdown'
-import { Page, Preferences } from './layout'
+import { Footer, Page, Preferences } from './layout'
 import { checkPages } from './check.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -47,9 +47,10 @@ function publishAsset(url) {
 function load(locale) {
   const en = locale === 'en-US'
   const help = json(join(root, 'frontend/src/shared/i18n/locales', locale, 'help.json'))
+  const portal = json(join(root, 'frontend/src/shared/i18n/locales', locale, 'portal.json'))
   const content = json(join(source, en ? 'content.en-US.json' : 'content.json'))
   const chapters = assembleHelpChapters(content, help.runtimeHooks)
-  return { locale, help, chapters, prefix: en ? '../' : '', dir: en ? 'en' : '', home: en ? '../../en/' : '../' }
+  return { locale, help, portal, chapters, prefix: en ? '../' : '', dir: en ? 'en' : '', home: en ? '../../en/' : '../' }
 }
 
 function loadRelease() {
@@ -71,17 +72,19 @@ function loadRelease() {
 const release = loadRelease()
 const homeTemplate = readFileSync(join(website, 'index.html'), 'utf8')
 
-function renderHome({ locale, prefix, dir, other, help }) {
+function renderHome({ locale, prefix, dir, other, help, portal }) {
   const alternate = prefix + (other.dir ? other.dir + '/' : '')
-  const copy = json(join(root, 'frontend/src/shared/i18n/locales', locale, 'portal.json'))
   const fields = {
-    ...copy, release, locale, alternate, otherLocale: other.locale, base: prefix || './',
+    ...portal, release, locale, alternate, otherLocale: other.locale, base: prefix || './',
     docs: dir ? '../docs/en/' : './docs/',
   }
-  // Only the shared controls provide markup. Escape every localized value, including attributes.
+  // Only the shared components provide markup. Escape every localized value, including attributes.
   return homeTemplate.replace(/\{\{([\w.]+)\}\}/g, (_, key) => {
     if (key === 'controls') {
       return renderToStaticMarkup(<Preferences t={help.portal} alternate={alternate} other={other} />)
+    }
+    if (key === 'siteFooter') {
+      return renderToStaticMarkup(<Footer portal={portal} root={fields.base} docs={fields.docs} />)
     }
     const value = key.split('.').reduce((object, field) => object?.[field], fields)
     assert.ok(typeof value === 'string' && value.trim(), locale + ': missing portal field ' + key)

@@ -5,11 +5,11 @@
   --surface: #fff;
   --bg: #f8f9fd;
   --gray-wash: #f3f6fb;
-  --ink: #20243c;
+  --ink: var(--site-ink);
   --text: #38445d;
   --body: #505b74;
-  --muted: #626e88;
-  --line: #e1e7f2;
+  --muted: var(--site-muted);
+  --line: var(--site-line);
   --line-strong: #cdd8ef;
   --blue: #1647cf;
   --blue-wash: #eef3ff;
@@ -19,7 +19,7 @@
   --pale: var(--gray-wash);
   --shadow: 0 12px 42px #20315c0d;
   --nav-height: 72px;
-  --gutter: clamp(16px, 3.8vw, 100px);
+  --gutter: var(--site-gutter);
   --space: clamp(18px, 2.1vw, 44px);
   --mono: SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
@@ -29,11 +29,8 @@
   --surface: #162236;
   --bg: #0c1421;
   --gray-wash: #1b2b43;
-  --ink: #f2f5fc;
   --text: #d0d9e9;
   --body: #becbe0;
-  --muted: #a6b4cc;
-  --line: #2b3b54;
   --line-strong: #415777;
   --blue: #8bb4ff;
   --blue-wash: #1b3053;
@@ -51,7 +48,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 15px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  font: 15px/1.75 var(--site-font);
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, h4, ul, ol, p { margin: 0 }
@@ -271,13 +268,6 @@ body:has(dialog[open]) { overflow: hidden }
 .community-qr-link { flex: none; width: clamp(116px, 9.5vw, 178px); overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: white }
 .community-info { flex: 1 1 150px }
 .community-info small { display: block; margin-top: 6px; color: var(--body) }
-.site-footer { padding: 46px 0 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px }
-.footer-main { display: grid; grid-template-columns: 1.7fr repeat(3,minmax(0, 1fr)); gap: 30px }
-.footer-brand img { width: 160px; margin-bottom: 16px }
-.footer-brand p { max-width: 38ch }
-.footer-column h4 { margin-bottom: 16px; color: var(--ink); font-size: 15px }
-.footer-column a { display: block; margin-top: 8px; width: fit-content }
-.preview-note { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px }
 
 /* Keep navigation and controls accessible as the space between them narrows. */
 @media (max-width: 1240px) {
@@ -310,8 +300,6 @@ body:has(dialog[open]) { overflow: hidden }
   .problem, .capability-card { padding: 22px 0 }
   .problem + .problem, .capability-card + .capability-card { border-left: 0; border-top: 1px solid var(--line) }
   .command-box > code { min-height: 0 }
-  .footer-main { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-  .footer-brand { grid-column: 1 / -1 }
 }
 @media (max-width: 760px) {
   :root { --nav-height: 62px }
@@ -330,14 +318,10 @@ body:has(dialog[open]) { overflow: hidden }
   .section-head h2 { font-size: 27px }
   .section-head p { font-size: 15px }
   .section-label { margin-bottom: 8px }
-  .footer-main { gap: 20px; font-size: 13px }
   .demo-dialog { padding: 14px }
 }
 @media (max-width: 580px) {
-  .media-grid, .footer-main { grid-template-columns: 1fr }
-  .footer-main { row-gap: 26px }
-  .footer-column h4 { margin-bottom: 6px }
-  .footer-column a { display: inline-block; margin: 4px 16px 4px 0 }
+  .media-grid { grid-template-columns: 1fr }
 }
 @media (max-width: 400px) {
   .nav-end { gap: 4px }

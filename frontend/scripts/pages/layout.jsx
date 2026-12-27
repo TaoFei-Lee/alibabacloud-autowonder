@@ -143,6 +143,40 @@ export function Preferences({ t, alternate, other }) {
   </div>
 }
 
+export function Footer({ portal: { nav, footer }, root, home = '', docs = './' }) {
+  return <footer className="site-footer" id="footer">
+    <div className="footer-main">
+      <div className="footer-brand">
+        <a href={home + '#top'} aria-label={nav.home}>
+          <img src={root + 'assets/autowonder.svg'} width="630" height="198" alt="AlibabaCloud – AutoWonder" />
+        </a>
+        <p>{footer.tagline}<br />{footer.license}</p>
+      </div>
+      <div className="footer-column">
+        <h4>{footer.product}</h4>
+        <a href={home + '#understand'}>{footer.workflow}</a>
+        <a href={home + '#features'}>{footer.features}</a>
+        <a href={home + '#getting-started'}>{nav.getStarted}</a>
+        <a href={home + '#resources'}>{nav.resources}</a>
+      </div>
+      <div className="footer-column">
+        <h4>{footer.openSource}</h4>
+        <a href={repo} target="_blank" rel="noopener noreferrer">{footer.github}</a>
+        <a href={repo + '/releases'} target="_blank" rel="noopener noreferrer">{footer.releases}</a>
+        <a href={repo + '/blob/main/LICENSE'} target="_blank" rel="noopener noreferrer">{footer.licenseLink}</a>
+      </div>
+      <div className="footer-column">
+        <h4>{footer.docs}</h4>
+        <a href={docs}>{nav.docs}</a>
+        <a href={repo + '/tree/main/docs'} target="_blank" rel="noopener noreferrer">{footer.projectDocs}</a>
+        <a href={home + '#community'}>{nav.community}</a>
+        <a href="#top">{footer.backToTop}</a>
+      </div>
+    </div>
+    <p className="preview-note">{footer.previewNote}</p>
+  </footer>
+}
+
 export function Page(props) {
   const { article, articles, help: { portal: t }, locale, other, prefix, home } = props
   const root = prefix + '../'
@@ -160,7 +194,7 @@ export function Page(props) {
       <link rel="icon" href="data:," />
       <script src={prefix + 'preferences.js'} />
       <link rel="stylesheet" href={prefix + 'docs.css'} />
-      <link rel="stylesheet" href={root + 'assets/preferences.css'} />
+      <link rel="stylesheet" href={root + 'assets/shared.css'} />
       <script src={prefix + 'navigation.js'} defer />
       <script src={prefix + (article ? 'article.js' : 'search.js')} defer />
     </head>
@@ -181,12 +215,7 @@ export function Page(props) {
         <Navigation {...props} />
         {article ? <Reader {...props} /> : <Library {...props} />}
       </div>
-      <footer className="wrap">
-        <a href={home}>AutoWonder</a>
-        <a href={home + '#community'}>{t.community}</a>
-        <a href={repo + '/issues'}>{t.feedback} ↗</a>
-        <a href="#top">{t.top} ↑</a>
-      </footer>
+      <Footer portal={props.portal} root={root} home={home} />
     </body>
   </html>
 }
