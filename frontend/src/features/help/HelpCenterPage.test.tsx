@@ -268,7 +268,7 @@ describe('帮助中心静态文档', () => {
     const zh = chapters.find(chapter => chapter.id === 'im-integration')!.markdown;
     const en = englishChapters.find(chapter => chapter.id === 'im-integration')!.markdown;
     expect(zh).toContain('平台集成 → 消息渠道集成');
-    expect(zh).toContain('不带 SDLC 流程的项目经理数字人');
+    expect(zh).toContain('不带 SDLC 流程的项目经理数字员工');
     expect(zh).toContain('可以使用同一个应用');
     expect(zh).toContain('conversationId');
     expect(en).toContain('Project Manager Agent without an SDLC workflow');

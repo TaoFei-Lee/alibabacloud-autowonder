@@ -47,7 +47,7 @@
     <h1>AW + QCA 配置手册</h1>
 
     <h2 id="architecture">一、架构图</h2>
-    <a class="zoom" href="assets/qca-architecture.png" aria-label="放大查看AutoWonder 与 QCA 分层逻辑架构，包括平台、运行时、QCA 适配器和云端执行平面"><img src="assets/qca-architecture.png" width="3600" height="2500" alt="AutoWonder 与 QCA 分层逻辑架构，包括平台、运行时、QCA 适配器和云端执行平面"></a>
+    <a class="zoom" href="assets/qca-architecture.png" aria-label="放大查看AutoWonder 与 QCA 分层逻辑架构，包括平台、运行时、QCA 适配器和云端执行平面"><img src="assets/qca-architecture.png" width="1505" height="1045" alt="AutoWonder 与 QCA 分层逻辑架构，包括平台、运行时、QCA 适配器和云端执行平面"></a>
     <p>需要提前准备：</p>
     <ul>
       <li>QCA的环境。</li>
@@ -143,20 +143,20 @@ curl --noproxy '*' --connect-timeout 5 --max-time 10 \
     </ul>
 
     <h3 id="verification">3.3 测试效果</h3>
-    <p>上面配置了需求澄清数字人，可以新建一个工单，做下需求澄清。如果能够正常工作，说明环境好了。</p>
+    <p>上面配置了需求澄清数字员工，可以新建一个工单，做下需求澄清。如果能够正常工作，说明环境好了。</p>
     <p>1、需求澄清</p>
     <a class="zoom" href="assets/qca-clarification.png" aria-label="放大查看在工单的 AI 需求澄清面板中选择小队和数字员工"><img src="assets/qca-clarification.png" width="540" height="600" alt="在工单的 AI 需求澄清面板中选择小队和数字员工" loading="lazy"></a>
     <p>2、QCA侧</p>
     <a class="zoom" href="assets/qca-session.png" aria-label="放大查看在 QCA 的 Agents 列表确认执行智能体处于 Active 状态"><img src="assets/qca-session.png" width="2376" height="450" alt="在 QCA 的 Agents 列表确认执行智能体处于 Active 状态" loading="lazy"></a>
 
     <h3 id="cli">3.4 配置Qoder CLI作为执行器</h3>
-    <p>在运行时实例里面除了配置QCA，也支持配置本地Qoder CLI。只不过跟之前的配置相比，有一点要注意：需要给数字人绑定环境变量（QODER_PERSONAL_ACCESS_TOKEN）。</p>
+    <p>在运行时实例里面除了配置QCA，也支持配置本地Qoder CLI。只不过跟之前的配置相比，有一点要注意：需要给数字员工绑定环境变量（QODER_PERSONAL_ACCESS_TOKEN）。</p>
     <p>1、配置环境变量</p>
     <a class="zoom" href="assets/qca-token-variable.png" aria-label="放大查看环境变量列表中的私密变量 QODER_PERSONAL_ACCESS_TOKEN"><img src="assets/qca-token-variable.png" width="1954" height="297" alt="环境变量列表中的私密变量 QODER_PERSONAL_ACCESS_TOKEN" loading="lazy"></a>
-    <p>2、数字人关联环境变量</p>
+    <p>2、数字员工关联环境变量</p>
     <a class="zoom" href="assets/qca-bind-variable.png" aria-label="放大查看数字员工配置中已发布的环境变量绑定"><img src="assets/qca-bind-variable.png" width="1935" height="175" alt="数字员工配置中已发布的环境变量绑定" loading="lazy"></a>
     <p>3、在运行时里面创建Qoder CLI的执行器</p>
-    <p>这样这个数字人就可以正常启动Qoder CLI了。</p>
+    <p>这样这个数字员工就可以正常启动Qoder CLI了。</p>
     <nav class="related" aria-label="其他手册">
       <a href="user-guide.html">← 上一篇　AutoWonder 新用户操作手册</a>
       <a href="prototype-design.html">下一篇 →　原型设计</a>
