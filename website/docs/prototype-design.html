@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>原型设计 · 文档中心 · AutoWonder</title>
+  <meta name="description" content="配置原型设计数字人，接入前端项目，在工单中预览、修改和审核原型与产品需求文档。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="docs.css">
+  <script src="article.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header>
+  <div class="wrap bar">
+    <a href="../" aria-label="AutoWonder 首页"><img src="../assets/autowonder.svg" alt="AutoWonder" width="126" height="40"></a>
+    <a class="home" href="./">文档中心</a>
+    <nav aria-label="站点导航">
+      <a href="../">官网首页</a>
+      <a href="https://github.com/aliyun/alibabacloud-autowonder">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap reader">
+  <aside>
+    <details open>
+      <summary>本页目录</summary>
+      <nav aria-label="本页目录">
+        <a class="level-2" href="#agents">数字人定义</a>
+        <a class="level-3" href="#designer">原型设计数字人</a>
+        <a class="level-3" href="#clarifier">需求澄清数字人</a>
+        <a class="level-2" href="#frontend">前端项目接入</a>
+        <a class="level-2" href="#usage">功能使用</a>
+        <a class="level-2" href="#principles">原型设计的原理</a>
+      </nav>
+    </details>
+  </aside>
+  <article>
+    <a class="back" href="./">← 全部手册</a>
+    <h1>原型设计</h1>
+    <p>平台工单详情页支持了原型设计能力，此能力的目的是在正式启动工单交付前完成产品PRD和前端页面的设计、评审和确定，采用了设计确认左移的原则，建议所有涉及到前端页面变更的工单都要做原型设计确认。</p>
+
+    <h2 id="agents">数字人定义</h2>
+
+    <h3 id="designer">原型设计数字人</h3>
+    <p>新增原型设计数字人，无需定义和绑定SDLC。由于原型设计部分已经自带原型和PRD相关的Harness配置，因此无需在数字人定义中写过多内容，如果项目需要引入Skill，请绑定Skill并在AGENT.md中显式声明使用即可。</p>
+    <p><strong>SOUL.md</strong></p>
+    <pre><code>你是本项目的原型设计数字人</code></pre>
+    <p><strong>AGENT.md</strong></p>
+    <pre><code>负责根据用户需求完成前端设计开发与配套的产品需求文档产出，不做技术实现方案和实施计划设计</code></pre>
+    <p>原型设计数字人定义完成后，请在数字人定义中添加一个“原型设计”的标签，这样后续做原型设计的时候会自动选择这个数字人，无需每次手动选择。</p>
+    <p>为原型设计数字人配置执行器，并且确保执行器所在环境完整包含了前端项目的启动开发环境，建议先在执行器所在机器上完整启动一次前端工程，因为原型设计功能会在注册原型设计数字人的机器上启动前端工程。</p>
+
+    <h3 id="clarifier">需求澄清数字人</h3>
+    <p>引入原型设计数字人后，需求澄清数字人要跟原型设计数字人有明确的边界职责定义和无缝衔接。</p>
+    <p>如果原来的需求澄清数字人定义中包含了HTML等静态页面的设计，需要在需求澄清数字人的AGENT.md定义中删除相关描述，避免跟原型设计产出的前端页面冲突。如果原来的需求澄清数字人中还包含其他的与现有原型设计数字人工作冲突的地方，请自行调整，比如PRD设计等。</p>
+
+    <h2 id="frontend">前端项目接入</h2>
+    <p>找一个涉及到前端的工单，进入工单详情页，点击原型设计按钮，完成以下配置：</p>
+    <ul>
+      <li><strong>仓库：</strong>选择包含前端的仓库，目前只支持一个前端仓库。</li>
+      <li><strong>小队：</strong>选择包含原型设计数字人的小队。</li>
+      <li><strong>数字员工：</strong>选择“原型设计”数字人。</li>
+    </ul>
+    <p>点击开始设计，平台会在注册原型设计数字人所在执行器上完整启动前端工程，并通过iframe方式嵌入页面供预览，默认采用后端接口调用Mock的方式，可在右上角自行切换。启动过程中的任何问题可点击页面中的“发给对话修复”进行修复。首次启动用时较长，依据不同前端项目实际情况差异较大，启动过程中请关注报错和引导信息。</p>
+    <p>单个项目空间只有首次接入的时候启动时间较长，后续会复用历史启动记录和前端工程信息，自动进入原型设计，快速预览。</p>
+
+    <h2 id="usage">功能使用</h2>
+    <p><strong>设计与修改：</strong>需求进入原型设计后会自动启动原型和PRD的设计，设计完成后不符合要求的地方使用页面上方的“圈图评论”功能进行精细化调整，也可以直接在左侧输入框输入调整要求。除了确认原型外，注意同步确认需求文档设计，这两个是配套的产品设计材料。</p>
+    <p><strong>提交审核：</strong>设计确定后，点击发布与提交审核，支持提交给其他用户审核，审核通过后会定版。定版后在启动交付前如果需要修改，还可以继续修改，重新发布新版本。</p>
+    <p><strong>设计材料保存：</strong>设计材料会统一保存在“空间设置”的“资料空间”中，同时会上传一份到工单附件中，供本次工单后续交付流程中使用。</p>
+    <p><strong>需求澄清：</strong>完成原型设计后，平台会引导用户进入需求澄清环节，在需求澄清环节使用需求澄清数字人基于产品设计文档和原型设计继续完成技术方案澄清，包含spec.md和plan.md。完成需求澄清后，正常应该将用户确认后的spec.md和plan.md上传到工单附件中，与设计材料共同作为本次工单交付设计阶段确认的内容。</p>
+    <p>完成原型设计和需求澄清后，启动工单交付即可。</p>
+
+    <h2 id="principles">原型设计的原理</h2>
+    <ul>
+      <li>在原型设计数字人所在机器上启动前端项目后，通过iframe方式嵌入到平台原型设计模块中供用户预览操作和确认，且默认只能操作本次需求涉及到的新开发的部分，其他页面菜单、功能为只读。</li>
+      <li>设计阶段的前端是直接在前端工程中新建分支，采用前端工程中的技术栈完成前端开发供后续流程直接使用，所以原型设计并不是Demo，而是直接先完成前端开发和确认，遵守设计确认左移原则，设计人员不必是前端技术人员，可以是产品经理、设计师、前端等不同角色，以团队实际情况为准。前端技术人员可将前端开发规范和要求以Skill方式配置到原型设计数字人上，并在数字人的AGENT.md中显式声明使用。</li>
+      <li>默认后端和远程接口调用由Agent进行Mock，支持切换其他方式。</li>
+    </ul>
+    <nav class="related" aria-label="其他手册"><a href="qca.html">← 上一篇　AW + QCA 配置手册</a></nav>
+  </article>
+</main>
+<footer class="wrap">
+  <a href="../">AutoWonder</a>
+  <a href="../#community">开源社区</a>
+  <a href="https://github.com/aliyun/alibabacloud-autowonder/issues">问题反馈 ↗</a>
+  <a href="#top">回到顶部 ↑</a>
+</footer>
+</body>
+</html>

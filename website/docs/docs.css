@@ -64,6 +64,7 @@ footer a:last-child { margin-left: auto }
 .guide + .guide { border-top: 1px solid var(--line) }
 .guide svg { width: 52px; height: 52px; padding: 10px; color: var(--blue); background: #eaf1ff; border-radius: 12px }
 .guide .cloud { color: #077a83; background: #e3f8f5 }
+.guide .prototype { color: #6845b5; background: #f1edff }
 .guide h3 { font-size: 21px }
 .guide p { font-size: 15px; color: var(--muted); margin: 8px 0 13px }
 .files { border-left: 1px solid var(--line); padding-left: 32px }
@@ -109,7 +110,7 @@ th, td { border: 1px solid var(--line); text-align: left; padding: 8px 14px }
 th { background: var(--pale) }
 pre { background: #f5f7fb; color: #243455; padding: 18px; white-space: pre-wrap; font: 14px/1.8 SFMono-Regular, Consolas, monospace; border-radius: 8px }
 pre button { display: block; margin-left: auto; color: var(--blue); font-size: 13px }
-.related { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 24px }
+.related { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 24px }
 dialog { padding: 12px; max-width: 96vw; max-height: 96dvh; border: 0; border-radius: 12px }
 dialog::backdrop { background: #111937c9 }
 dialog img { display: block; max-width: 100%; max-height: 82dvh; margin: auto }

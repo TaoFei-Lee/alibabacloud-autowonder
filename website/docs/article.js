@@ -31,20 +31,22 @@ window.addEventListener('resize', updateContents)
 updateContents()
 
 const viewer = document.querySelector('dialog')
-const original = viewer.querySelector('a')
-const picture = viewer.querySelector('img')
-for (const link of document.querySelectorAll('.zoom')) {
-  link.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return
-    event.preventDefault()
-    original.href = picture.src = link.href
-    picture.alt = link.querySelector('img').alt
-    viewer.showModal()
+if (viewer) {
+  const original = viewer.querySelector('a')
+  const picture = viewer.querySelector('img')
+  for (const link of document.querySelectorAll('.zoom')) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return
+      event.preventDefault()
+      original.href = picture.src = link.href
+      picture.alt = link.querySelector('img').alt
+      viewer.showModal()
+    })
+  }
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close()
   })
 }
-viewer.addEventListener('click', event => {
-  if (event.target === viewer) viewer.close()
-})
 
 for (const code of document.querySelectorAll('pre code')) {
   const button = document.createElement('button')
