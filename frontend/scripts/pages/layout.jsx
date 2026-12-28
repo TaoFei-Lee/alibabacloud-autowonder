@@ -173,7 +173,6 @@ export function Footer({ portal: { nav, footer }, root, home = '', docs = './' }
         <a href="#top">{footer.backToTop}</a>
       </div>
     </div>
-    <p className="preview-note">{footer.previewNote}</p>
   </footer>
 }
 

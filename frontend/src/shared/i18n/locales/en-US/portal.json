@@ -240,8 +240,7 @@
     "licenseLink": "MIT License ↗",
     "docs": "Docs and community",
     "projectDocs": "Project documentation ↗",
-    "backToTop": "Back to top ↑",
-    "previewNote": "The animation illustrates the workflow. Check the work item for actual delivery progress and results."
+    "backToTop": "Back to top ↑"
   },
   "copy": {
     "success": "Command copied. Run it in the indicated environment.",

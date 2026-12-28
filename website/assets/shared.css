@@ -63,7 +63,6 @@
 .footer-brand p { max-width: 38ch }
 .footer-column h4 { margin-bottom: 16px; color: var(--site-ink); font: 630 15px/1.4 var(--site-font); text-wrap: balance }
 .footer-column a { display: block; margin-top: 8px; width: fit-content }
-.preview-note { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--site-line); font-size: 13px }
 @media (max-width: 900px) {
   .footer-main { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .footer-brand { grid-column: 1 / -1 }
