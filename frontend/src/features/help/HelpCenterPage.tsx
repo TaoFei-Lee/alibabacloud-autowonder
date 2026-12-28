@@ -159,9 +159,10 @@ export function HelpCenterPage() {
   } as CSSProperties;
 
   const requestedChapter = params.get('chapter');
-  if (requestedChapter === 'prototype-design' || requestedChapter === 'prd-design') {
+  if (requestedChapter === 'product-design' || requestedChapter === 'prd-design'
+    || (requestedChapter === 'prototype-design' && location.hash.startsWith('#prototype-design-'))) {
     const search = new URLSearchParams(params);
-    search.set('chapter', 'product-design');
+    search.set('chapter', 'prototype-design');
     const hash = designSections[location.hash] ?? location.hash.replace(/^#(?:prototype-design|prd)-/, '#');
     return <Navigate replace to={{ search: search.toString(), hash }} />;
   }

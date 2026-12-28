@@ -55,10 +55,10 @@ export function renderChapter(chapter, { locale, prefix, home, help, downloads, 
     if (el.matches('h2,h3,h4')) {
       section = sections[outline.length]
       assert.ok(section && section.id === el.id, id + ': missing section metadata for ' + el.textContent)
-      // Preserve short fragment links shared before moving the manuals to the Help corpus.
-      if (['user-guide', 'qca'].includes(id) && el.id.startsWith(id + '-')) {
+      // Older manuals used short fragments, while the original prototype guide also used prefixed IDs.
+      if (id === 'prototype-design' || (['user-guide', 'qca'].includes(id) && el.id.startsWith(id + '-'))) {
         const alias = el.ownerDocument.createElement('span')
-        alias.id = el.id.slice(id.length + 1)
+        alias.id = id === 'prototype-design' ? id + '-' + el.id : el.id.slice(id.length + 1)
         el.prepend(alias)
       }
       outline.push({ id: el.id, title: section.navTitle ?? el.textContent, level: section.level ?? 2 })

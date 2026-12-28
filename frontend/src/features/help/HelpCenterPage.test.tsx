@@ -66,8 +66,13 @@ function expectArticleContent(article: HTMLElement, chapter: typeof chapters[num
     expect(blocks[1]).toHaveTextContent('--resolve git.corp.example:443:10.0.1.8');
     expect(article).toHaveTextContent('QODER_PERSONAL_ACCESS_TOKEN');
   }
-  if (chapter.id === 'product-design') {
+  if (chapter.id === 'prototype-design') {
     expect(sources).toEqual(designImages.map(id => `/help/assets/${id}-${locale}-light.png`));
+    const launchLabels = locale === 'zh-CN'
+      ? ['原型设计', '原型&交互设计', '设计来源', '新项目', '已有项目']
+      : ['Prototype', 'Prototype & interaction design', 'Design source', 'New project', 'Existing project'];
+    for (const label of launchLabels) expect(article).toHaveTextContent(label);
+    expect(chapter.markdown).not.toMatch(/产品设计|设计对象|Product design|Product type/i);
     expect(article.querySelector('table')).toHaveTextContent(/重置|Reset/);
     expect(article.querySelector('a[href="/help?chapter=user-guide#user-guide-delivery"]')).toBeInTheDocument();
     expect(blocks).toHaveLength(2);
@@ -316,21 +321,22 @@ describe('帮助中心静态文档', () => {
   });
 
   it.each([
-    ['prototype-design', '', ''],
+    ['product-design', '', ''],
+    ['product-design', '#overview', '#overview'],
     ['prototype-design', '#prototype-design-agents', '#agents'],
     ['prototype-design', '#prototype-design-frontend', '#frontend'],
     ['prd-design', '#prd-overview', '#overview'],
     ['prd-design', '#prd-setup', '#frontend'],
     ['prd-design', '#prd-design', '#edit'],
     ['prd-design', '#prd-review', '#review'],
-  ])('旧链接 %s%s 定位到产品设计的对应小节并保留查询参数', async (chapter, hash, target) => {
+  ])('旧链接 %s%s 定位到原型设计的对应小节并保留查询参数', async (chapter, hash, target) => {
     const router = createMemoryRouter([{ path: '/help', element: <HelpCenterPage /> }], {
       initialEntries: [`/help?chapter=${chapter}&keep=raw${hash}`],
     });
     render(<RouterProvider router={router} />);
-    await screen.findByRole('heading', { level: 1, name: '产品设计与评审' });
+    await screen.findByRole('heading', { level: 1, name: '原型设计与评审' });
     expect(router.state.historyAction).toBe('REPLACE');
-    expect(router.state.location.search).toBe('?chapter=product-design&keep=raw');
+    expect(router.state.location.search).toBe('?chapter=prototype-design&keep=raw');
     expect(router.state.location.hash).toBe(target);
     if (target) expect(document.querySelector(`article ${target}`)).toBeInTheDocument();
   });
@@ -445,16 +451,16 @@ describe('complete bilingual help corpus', () => {
 
   beforeEach(() => server.use(http.get('/help/content.en-US.json', () => HttpResponse.json(englishChapters))));
   it.each([
-    ['zh-CN', '帮助章节', '项目接入与交付', '产品设计与评审', 'QCA 云端执行'],
-    ['en-US', 'Help chapters', 'Project setup and delivery', 'Product design and review', 'QCA cloud execution'],
-  ] as const)('orders %s navigation and pagination around product design', async (locale, navName, previous, current, next) => {
+    ['zh-CN', '帮助章节', '项目接入与交付', '原型设计与评审', 'QCA 云端执行'],
+    ['en-US', 'Help chapters', 'Project setup and delivery', 'Prototype design and review', 'QCA cloud execution'],
+  ] as const)('orders %s navigation and pagination around prototype design', async (locale, navName, previous, current, next) => {
     await i18n.changeLanguage(locale);
-    renderHelp('/help?chapter=product-design');
+    renderHelp('/help?chapter=prototype-design');
     await screen.findByRole('heading', { level: 1, name: current });
     const nav = within(screen.getByRole('navigation', { name: navName }));
     const links = nav.getAllByRole('link');
     expect(links.map(link => link.getAttribute('href'))).toEqual([
-      'getting-started', 'user-guide', 'product-design',
+      'getting-started', 'user-guide', 'prototype-design',
       'qca', 'im-integration', 'runtime-hooks', 'best-practices', 'faq',
     ].map(id => '/help?chapter=' + id));
     expect(links.slice(1, 4).map(link => link.textContent)).toEqual([previous, current, next]);

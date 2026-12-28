@@ -97,12 +97,12 @@ export function checkPages(siteDir, aliases, release) {
 
   // Redirects must resolve in the same language and stay out of navigation and search.
   for (const prefix of ['docs/', 'docs/en/']) {
-    const legacy = prefix + 'prototype-design.html';
-    const design = pages.get(prefix + 'product-design.html');
-    assert(design, `${prefix}product-design.html: missing design guide`);
+    const legacy = prefix + 'product-design.html';
+    const design = pages.get(prefix + 'prototype-design.html');
+    assert(design, `${prefix}prototype-design.html: missing design guide`);
     assert.equal(pages.get(legacy)?.querySelector('link[rel="canonical"]')?.href, design.URL, legacy);
     for (const id of ['agents', 'designer', 'clarifier', 'frontend', 'usage', 'principles']) {
-      assert(design.getElementById(id), `${legacy}: missing target #${id}`);
+      assert(design.querySelector(`#${id} > #prototype-design-${id}`), `${design.URL}: missing alias for #${id}`);
     }
     pages.delete(legacy);
   }
