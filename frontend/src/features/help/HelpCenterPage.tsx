@@ -11,7 +11,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import ReactMarkdown, { type ExtraProps } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { copyTextToClipboard } from '@/shared/lib/clipboard';
-import { assembleHelpChapters, helpGroupStarts, helpImageSrc, remarkChapterLayout, remarkSectionIds, type HelpChapter } from './helpContent';
+import { assembleHelpChapters, helpGroupStarts, helpImageSrc, helpImageStyle, remarkChapterLayout, remarkSectionIds, type HelpChapter } from './helpContent';
 import './HelpCenterPage.css';
 
 // The two former guides used chapter prefixes and separate headings for related steps.
@@ -235,7 +235,14 @@ export function HelpCenterPage() {
           <div className="help-markdown">
             <ReactMarkdown remarkPlugins={[remarkGfm, [remarkSectionIds, chapter.sections], [remarkChapterLayout, chapter.id]]} components={{
               pre: CodeBlock,
-              img: ({ node: _node, src, ...props }) => <img {...props} src={src && helpImageSrc(src, appearance)} />,
+              img: ({ node: _node, src, ...props }) => {
+                if (!src?.startsWith('/help/assets/')) return <img {...props} src={src} />;
+                const original = helpImageSrc(src, appearance);
+                return <a className="help-image-link" href={original} style={helpImageStyle(src)}
+                  title={t('portal.original')} target="_blank" rel="noopener noreferrer">
+                  <img {...props} src={original} />
+                </a>;
+              },
               a: ({ node: _node, href, children, ...props }) => {
                 const archive = href?.match(/^\/help\/assets\/([\w-]+\.zip)$/)?.[1];
                 if (archive) {

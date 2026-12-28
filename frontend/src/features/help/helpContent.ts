@@ -37,6 +37,27 @@ export function helpImageSrc(src: string, appearance: 'dark' | 'light'): string 
   return src.replace(/^(\/help\/assets\/[\w-]+-(?:zh-CN|en-US))\.png$/, `$1-${appearance}.png`);
 }
 
+// A toolbar, a dialog and a full setup screen have different readable widths
+// regardless of the pixel density used to capture them.
+const designPreviewWidths: Record<string, number> = {
+  entry: 840,
+  object: 560,
+  options: 680,
+  setup: 680,
+};
+
+export function helpImageStyle(src: string, size?: { width: number; height: number }) {
+  const design = /^\/help\/assets\/design-([\w-]+)-(?:zh-CN|en-US)\.png$/.exec(src)?.[1];
+  const width = design ? designPreviewWidths[design] ?? 640 : 960;
+  const maxHeight = 'clamp(440px, 65svh, 640px)';
+  // Pages knows the aspect ratio. Limit width alone so lazy images reserve
+  // their final height before loading, including when opening a section link.
+  if (size) {
+    return { maxWidth: `min(100%, ${width}px, ${maxHeight} * ${size.width} / ${size.height})` };
+  }
+  return { maxWidth: `min(100%, ${width}px)`, maxHeight };
+}
+
 export function remarkSectionIds(sections: HelpChapter['sections']) {
   return (tree: Root) => {
     let index = 0;

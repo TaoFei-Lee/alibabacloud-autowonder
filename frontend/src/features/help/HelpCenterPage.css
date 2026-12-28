@@ -30,7 +30,11 @@
 .help-code-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 8px 18px; color: var(--help-muted); font-size: calc(14px + var(--aw-font-boost)); border-bottom: 1px solid var(--help-border); }
 .help-code pre { margin: 0; padding: 18px; overflow: auto; font-size: calc(14px + var(--aw-font-boost)); line-height: calc(25px + var(--aw-line-boost)); tab-size: 2; }
 .help-code code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.help-article img { display: block; max-width: 100%; height: auto; margin: 24px auto; border: 1px solid var(--help-border); border-radius: var(--help-radius); }
+.help-image-link { display: block; width: fit-content; max-width: 100%; min-width: 0; margin: 16px auto; cursor: zoom-in; }
+.help-article img { display: block; max-width: 100%; height: auto; margin: auto; box-sizing: border-box; border: 1px solid var(--help-border); border-radius: var(--help-radius); }
+.help-image-link img { max-height: inherit; }
+.help-image-link:hover img { border-color: var(--help-primary); }
+.help-image-pair .help-image-link, .help-image-row .help-image-link { margin: 0 auto; }
 .help-pagination { display: flex; justify-content: space-between; gap: 20px; margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--help-border); }
 .help-pagination a { display: flex; align-items: center; gap: 14px; color: var(--help-text); font-size: calc(14px + var(--aw-font-boost)); }
 .help-pagination a:hover { color: var(--help-primary); }

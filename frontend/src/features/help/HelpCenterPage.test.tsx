@@ -68,6 +68,11 @@ function expectArticleContent(article: HTMLElement, chapter: typeof chapters[num
   }
   if (chapter.id === 'prototype-design') {
     expect(sources).toEqual(designImages.map(id => `/help/assets/${id}-${locale}-light.png`));
+    for (const [id, width] of Object.entries({ 'design-modes': 640, 'design-object': 560, 'design-setup': 680 })) {
+      const preview = images.find(img => img.src.includes(`/${id}-`))?.closest('a');
+      expect(preview?.style.maxWidth).toBe(`min(100%, ${width}px)`);
+      expect(preview?.style.maxHeight).toContain('svh');
+    }
     const launchLabels = locale === 'zh-CN'
       ? ['原型设计', '原型&交互设计', '设计来源', '新项目', '已有项目']
       : ['Prototype', 'Prototype & interaction design', 'Design source', 'New project', 'Existing project'];
@@ -478,6 +483,7 @@ describe('complete bilingual help corpus', () => {
     const expectImages = (chapter: typeof zh, theme: 'light' | 'dark') => {
       const sources = [...document.querySelectorAll('.help-markdown img')].map(img => img.getAttribute('src'));
       expect(sources).toEqual(imagePaths(chapter).map(path => path.replace(/\.png$/, `-${theme}.png`)));
+      expect([...document.querySelectorAll('.help-image-link')].map(link => link.getAttribute('href'))).toEqual(sources);
     };
     let systemListener: (() => void) | undefined;
     const media = { matches: false, addEventListener: vi.fn((_: string, callback: () => void) => { systemListener = callback; }), removeEventListener: vi.fn() };

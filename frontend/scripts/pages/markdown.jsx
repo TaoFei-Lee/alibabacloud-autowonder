@@ -3,7 +3,7 @@ import { JSDOM } from 'jsdom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { helpImageSrc, remarkChapterLayout, remarkSectionIds } from '../../src/features/help/helpContent'
+import { helpImageSrc, helpImageStyle, remarkChapterLayout, remarkSectionIds } from '../../src/features/help/helpContent'
 
 export function renderChapter(chapter, { locale, prefix, home, help, downloads, publishAsset }) {
   const { id, title, markdown, sections } = chapter
@@ -14,7 +14,7 @@ export function renderChapter(chapter, { locale, prefix, home, help, downloads, 
       const dark = publishAsset(helpImageSrc(src, 'dark'))
       assert.notEqual(light.name, dark.name, 'Missing image variant: ' + src)
       const path = prefix + 'assets/'
-      return <a className="zoom" href={path + light.name}>
+      return <a className="zoom" href={path + light.name} style={helpImageStyle(src, light)}>
         <img src={path + light.name} data-dark={path + dark.name} alt={alt}
           loading="lazy" width={light.width} height={light.height} />
       </a>

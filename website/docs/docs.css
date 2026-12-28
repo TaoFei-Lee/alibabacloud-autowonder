@@ -196,7 +196,7 @@ article :is(ul,ol) { padding-left: 1.5em }
 li { margin: 8px 0 }
 li::marker { color: var(--blue) }
 strong { color: var(--ink); font-weight: 600 }
-.zoom { cursor: zoom-in; display: block; margin: 22px 0 }
+.zoom { cursor: zoom-in; display: block; width: fit-content; max-width: 100%; margin: 16px auto }
 .zoom img { display: block; max-width: 100%; height: auto; margin: auto; border: 1px solid var(--line); border-radius: 8px }
 .zoom:hover img { border-color: var(--blue) }
 .markdown a[download] { display: inline-block; max-width: 100%; background: var(--pale); border: 1px solid var(--line); padding: 6px 14px; border-radius: 8px }
