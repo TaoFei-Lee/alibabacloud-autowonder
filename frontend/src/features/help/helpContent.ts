@@ -50,8 +50,8 @@ export function helpImageStyle(src: string, size?: { width: number; height: numb
   const design = /^\/help\/assets\/design-([\w-]+)-(?:zh-CN|en-US)\.png$/.exec(src)?.[1];
   const width = design ? designPreviewWidths[design] ?? 640 : 960;
   const maxHeight = 'clamp(440px, 65svh, 640px)';
-  // Pages knows the aspect ratio. Limit width alone so lazy images reserve
-  // their final height before loading, including when opening a section link.
+  // Apply the height limit through the aspect ratio so the browser reserves
+  // the final height before images load, including when opening a section link.
   if (size) {
     return { maxWidth: `min(100%, ${width}px, ${maxHeight} * ${size.width} / ${size.height})` };
   }

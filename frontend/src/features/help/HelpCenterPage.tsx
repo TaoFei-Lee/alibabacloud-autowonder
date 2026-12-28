@@ -14,6 +14,8 @@ import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { assembleHelpChapters, helpGroupStarts, helpImageSrc, helpImageStyle, remarkChapterLayout, remarkSectionIds, type HelpChapter } from './helpContent';
 import './HelpCenterPage.css';
 
+declare const __HELP_IMAGE_SIZES__: Record<string, { width: number; height: number } | undefined>;
+
 // The two former guides used chapter prefixes and separate headings for related steps.
 const designSections: Record<string, string> = {
   '#prd-iteration': '#principles',
@@ -79,6 +81,7 @@ export function HelpCenterPage() {
   const [activeSection, setActiveSection] = useState(0);
   const article = useRef<HTMLElement>(null);
   const outline = useRef<HTMLElement>(null);
+  const currentChapter = useRef<HTMLAnchorElement>(null);
   const chapterIndex = Math.max(0, chapters?.findIndex((item) => item.id === params.get('chapter')) ?? 0);
   const chapter = chapters?.[chapterIndex];
 
@@ -138,12 +141,19 @@ export function HelpCenterPage() {
   }, [chapter, location.hash, location.key, isMobile, showIndex]);
 
   useEffect(() => {
+    currentChapter.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [chapter, isMobile]);
+
+  useEffect(() => {
     const panel = outline.current;
     if (isMobile || !panel) return;
     const link = panel.querySelector('a[aria-current]')?.getBoundingClientRect();
     const box = panel.getBoundingClientRect();
     if (link && (link.top < box.top || link.bottom > box.bottom)) {
       panel.scrollTop += link.top - box.top - (box.height - link.height) / 2;
+    }
+    if (link && (link.left < box.left || link.right > box.right)) {
+      panel.scrollLeft += link.left - box.left - (box.width - link.width) / 2;
     }
   }, [activeSection, chapter, isMobile]);
 
@@ -219,7 +229,8 @@ export function HelpCenterPage() {
             {chapters.map((item) => (
               <Fragment key={item.id}>
                 {groupStarts[item.id] && <div className="help-chapter-group" title={groupStarts[item.id]}>{groupStarts[item.id]}</div>}
-                <Link to={`/help?chapter=${item.id}`} title={item.title} aria-current={item.id === chapter.id ? 'page' : undefined}>
+                <Link ref={item.id === chapter.id ? currentChapter : undefined}
+                  to={`/help?chapter=${item.id}`} title={item.title} aria-current={item.id === chapter.id ? 'page' : undefined}>
                   {chapterLabel(item)}
                 </Link>
               </Fragment>
@@ -238,9 +249,10 @@ export function HelpCenterPage() {
               img: ({ node: _node, src, ...props }) => {
                 if (!src?.startsWith('/help/assets/')) return <img {...props} src={src} />;
                 const original = helpImageSrc(src, appearance);
-                return <a className="help-image-link" href={original} style={helpImageStyle(src)}
+                const size = __HELP_IMAGE_SIZES__[original];
+                return <a className="help-image-link" href={original} style={helpImageStyle(src, size)}
                   title={t('portal.original')} target="_blank" rel="noopener noreferrer">
-                  <img {...props} src={original} />
+                  <img {...props} src={original} width={size?.width} height={size?.height} />
                 </a>;
               },
               a: ({ node: _node, href, children, ...props }) => {

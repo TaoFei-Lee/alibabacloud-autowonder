@@ -70,8 +70,8 @@ function expectArticleContent(article: HTMLElement, chapter: typeof chapters[num
     expect(sources).toEqual(designImages.map(id => `/help/assets/${id}-${locale}-light.png`));
     for (const [id, width] of Object.entries({ 'design-modes': 640, 'design-object': 560, 'design-setup': 680 })) {
       const preview = images.find(img => img.src.includes(`/${id}-`))?.closest('a');
-      expect(preview?.style.maxWidth).toBe(`min(100%, ${width}px)`);
-      expect(preview?.style.maxHeight).toContain('svh');
+      expect(preview?.style.maxWidth).toContain(`min(100%, ${width}px,`);
+      expect(preview?.style.maxWidth).toContain('svh');
     }
     const launchLabels = locale === 'zh-CN'
       ? ['原型设计', '原型&交互设计', '设计来源', '新项目', '已有项目']
@@ -484,6 +484,10 @@ describe('complete bilingual help corpus', () => {
       const sources = [...document.querySelectorAll('.help-markdown img')].map(img => img.getAttribute('src'));
       expect(sources).toEqual(imagePaths(chapter).map(path => path.replace(/\.png$/, `-${theme}.png`)));
       expect([...document.querySelectorAll('.help-image-link')].map(link => link.getAttribute('href'))).toEqual(sources);
+      for (const image of document.querySelectorAll<HTMLImageElement>('.help-image-link img')) {
+        const png = readFileSync(resolve(process.cwd(), 'public', image.getAttribute('src')!.slice(1)));
+        expect([image.width, image.height]).toEqual([png.readUInt32BE(16), png.readUInt32BE(20)]);
+      }
     };
     let systemListener: (() => void) | undefined;
     const media = { matches: false, addEventListener: vi.fn((_: string, callback: () => void) => { systemListener = callback; }), removeEventListener: vi.fn() };
