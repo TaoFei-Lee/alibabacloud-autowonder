@@ -56,7 +56,7 @@ export function renderChapter(chapter, { locale, prefix, home, help, downloads, 
       section = sections[outline.length]
       assert.ok(section && section.id === el.id, id + ': missing section metadata for ' + el.textContent)
       // Preserve short fragment links shared before moving the manuals to the Help corpus.
-      if (['user-guide', 'qca', 'prototype-design'].includes(id) && el.id.startsWith(id + '-')) {
+      if (['user-guide', 'qca'].includes(id) && el.id.startsWith(id + '-')) {
         const alias = el.ownerDocument.createElement('span')
         alias.id = el.id.slice(id.length + 1)
         el.prepend(alias)

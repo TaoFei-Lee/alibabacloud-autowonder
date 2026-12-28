@@ -14,6 +14,19 @@ import { copyTextToClipboard } from '@/shared/lib/clipboard';
 import { assembleHelpChapters, helpGroupStarts, helpImageSrc, remarkChapterLayout, remarkSectionIds, type HelpChapter } from './helpContent';
 import './HelpCenterPage.css';
 
+// The two former guides used chapter prefixes and separate headings for related steps.
+const designSections: Record<string, string> = {
+  '#prd-iteration': '#principles',
+  '#prd-source': '#principles',
+  '#prd-roles': '#principles',
+  '#prd-feedback': '#share',
+  '#prd-entry-points': '#choose',
+  '#prd-collaboration': '#usage',
+  '#prd-guide': '#start',
+  '#prd-setup': '#frontend',
+  '#prd-design': '#edit',
+};
+
 function CodeBlock({ children, node, ...props }: ComponentPropsWithoutRef<'pre'> & ExtraProps) {
   const { t } = useTranslation('help');
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -145,7 +158,15 @@ export function HelpCenterPage() {
     '--help-radius': `${token.borderRadius}px`,
   } as CSSProperties;
 
-  if (params.get('chapter') === 'project-onboarding') {
+  const requestedChapter = params.get('chapter');
+  if (requestedChapter === 'prototype-design' || requestedChapter === 'prd-design') {
+    const search = new URLSearchParams(params);
+    search.set('chapter', 'product-design');
+    const hash = designSections[location.hash] ?? location.hash.replace(/^#(?:prototype-design|prd)-/, '#');
+    return <Navigate replace to={{ search: search.toString(), hash }} />;
+  }
+
+  if (requestedChapter === 'project-onboarding') {
     const search = new URLSearchParams(params);
     search.set('chapter', 'user-guide');
     const anchors: Record<string, string> = {
@@ -219,6 +240,7 @@ export function HelpCenterPage() {
                 if (archive) {
                   return <Button className="help-download" href={href} download={archive} icon={<AwStrokeIcon name="dl" />}>{t('download')} {children}</Button>;
                 }
+                if (href?.startsWith('/help?chapter=')) return <Link {...props} to={href}>{children}</Link>;
                 const external = /^(?:https?:)?\/\//i.test(href || '') || /^(?:mailto|tel):/i.test(href || '');
                 return <a {...props} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{children}</a>;
               },

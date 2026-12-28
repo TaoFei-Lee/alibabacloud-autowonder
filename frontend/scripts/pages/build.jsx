@@ -126,6 +126,13 @@ for (const language of languages) {
     const html = renderToStaticMarkup(<Page {...pages} article={article} />)
     writeFileSync(join(out, article?.file ?? 'index.html'), '<!doctype html>\n' + html + '\n')
   }
+  // Both #agents and #prototype-design-agents were public links to the same section.
+  writeFileSync(join(out, 'prototype-design.html'), `<!doctype html>
+<meta charset="utf-8">
+<link rel="canonical" href="product-design.html">
+<script>location.replace('product-design.html' + location.search + location.hash.replace(/^#prototype-design-/, '#'))</script>
+<noscript><meta http-equiv="refresh" content="0;url=product-design.html"></noscript>
+`)
   writeFileSync(join(out, 'search.json'), JSON.stringify(articles.flatMap(a => a.search)))
 }
 checkPages(site, aliases, release)

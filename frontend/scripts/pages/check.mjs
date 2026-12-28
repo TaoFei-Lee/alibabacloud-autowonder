@@ -95,6 +95,18 @@ export function checkPages(siteDir, aliases, release) {
     return [file, new JSDOM(html, { url: new URL(file, root).href }).window.document];
   }));
 
+  // Redirects must resolve in the same language and stay out of navigation and search.
+  for (const prefix of ['docs/', 'docs/en/']) {
+    const legacy = prefix + 'prototype-design.html';
+    const design = pages.get(prefix + 'product-design.html');
+    assert(design, `${prefix}product-design.html: missing design guide`);
+    assert.equal(pages.get(legacy)?.querySelector('link[rel="canonical"]')?.href, design.URL, legacy);
+    for (const id of ['agents', 'designer', 'clarifier', 'frontend', 'usage', 'principles']) {
+      assert(design.getElementById(id), `${legacy}: missing target #${id}`);
+    }
+    pages.delete(legacy);
+  }
+
   for (const [file, page] of pages) {
     if (file.startsWith('docs/')) {
       const home = new URL(file.startsWith('docs/en/') ? 'en/' : './', root);
@@ -150,7 +162,7 @@ export function checkPages(siteDir, aliases, release) {
   function chapters(prefix) {
     const index = pages.get(prefix + 'index.html');
     assert(index, `Missing ${prefix}index.html`);
-    const articles = files.filter(file => file.startsWith(prefix) && !file.slice(prefix.length).includes('/')
+    const articles = [...pages.keys()].filter(file => file.startsWith(prefix) && !file.slice(prefix.length).includes('/')
       && file !== prefix + 'index.html');
     const hrefs = (page, selector) => Array.from(page.querySelectorAll(selector), a => a.getAttribute('href'));
     const links = hrefs(index, '.guide h3 a');

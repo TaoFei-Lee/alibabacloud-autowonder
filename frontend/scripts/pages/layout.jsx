@@ -12,7 +12,7 @@ const icons = {
   arrow: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   'getting-started': 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9l2 1m-2 3 2 1m8-4 2-1m-2 5 2-1',
   'user-guide': 'M3 3h7v6H3zM14 15h7v6h-7zM7 9v6a3 3 0 0 0 3 3h4m0-12h6m-3-3 3 3-3 3',
-  'prototype-design': 'M9 20H3V4h18v6M3 9h18M8 9v11m4 1 1-4 6-6 3 3-6 6-4 1Zm6-9 3 3',
+  'product-design': 'M9 20H3V4h18v6M3 9h18M8 9v11m4 1 1-4 6-6 3 3-6 6-4 1Zm6-9 3 3',
   qca: 'M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.5 4.5 0 0 1 0 9M12 21V11m-4 4 4-4 4 4',
   'im-integration': 'M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9ZM7 9h10M7 13h6',
   'runtime-hooks': 'M2 4h20v16H2zM6 9l3 3-3 3m6 0h5',

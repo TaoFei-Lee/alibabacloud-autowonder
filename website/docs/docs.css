@@ -166,7 +166,7 @@ header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--li
 .guide + .guide { border-top: 1px solid var(--line) }
 .guide svg { width: 48px; height: 48px; padding: 11px; color: var(--blue); background: var(--tile); border-radius: 12px }
 .guide :is(.qca,.im-integration,.runtime-hooks) { color: var(--teal); background: var(--teal-tile) }
-.guide :is(.prototype-design,.best-practices,.faq) { color: var(--purple); background: var(--purple-tile) }
+.guide :is(.product-design,.best-practices,.faq) { color: var(--purple); background: var(--purple-tile) }
 .guide h3 { font-size: 19px; margin-bottom: 8px }
 .files { padding-left: 4px }
 .files h2 { font-size: 20px }
